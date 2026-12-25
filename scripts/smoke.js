@@ -20,14 +20,14 @@ async function step(name, fn) {
 }
 
 let audio;
-await step(`Bulbul (${MODELS.tts}) speaks Kannada`, async () => {
-  audio = await speak("ನಮಸ್ಕಾರ ಅಮ್ಮ, ಇವತ್ತು ವಾಕಿಂಗ್ ಹೋಗಿದ್ರಾ?", "kn-IN");
+await step(`Bulbul (${MODELS.tts}) speaks Telugu`, async () => {
+  audio = await speak("నమస్కారం అమ్మా, ఈరోజు నడకకు వెళ్లారా?", "te-IN");
   return `${Math.round((audio.length * 3) / 4 / 1024)} KB of WAV`;
 });
 
 await step(`Saaras (${MODELS.stt}) hears it back`, async () => {
   if (!audio) throw new Error("skipped: no audio from Bulbul");
-  return transcribe(Buffer.from(audio, "base64"), "audio/wav", "kn-IN");
+  return transcribe(Buffer.from(audio, "base64"), "audio/wav", "te-IN");
 });
 
 await step(`Sarvam 105B (${MODELS.dialogue}) replies in Tamil`, () =>

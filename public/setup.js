@@ -29,7 +29,7 @@ async function init() {
   const options = langs.map((l) => `<option value="${l.code}">${esc(l.name)}${l.native !== l.name ? ` · ${esc(l.native)}` : ""}</option>`).join("");
   $("language").innerHTML = options;
   $("familyLanguage").innerHTML = options;
-  $("language").value = "kn-IN";
+  $("language").value = "te-IN";
   $("familyLanguage").value = "en-IN";
 
   if (!editId) {
@@ -106,7 +106,7 @@ $("form").addEventListener("submit", async (e) => {
     const saved = editId
       ? await api(`/api/parents/${editId}`, { method: "PUT", body })
       : await api("/api/parents", { method: "POST", body });
-    location.href = `/?p=${saved.id}`;
+    location.href = `/family?p=${saved.id}`;
   } catch (err) {
     $("error").textContent = err.message;
     $("error").classList.remove("hidden");
@@ -116,7 +116,7 @@ $("form").addEventListener("submit", async (e) => {
 $("remove").addEventListener("click", async () => {
   if (!confirm("Remove this parent and all their calls?")) return;
   await api(`/api/parents/${editId}`, { method: "DELETE" });
-  location.href = "/";
+  location.href = "/family";
 });
 
 init();

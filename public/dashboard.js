@@ -32,7 +32,7 @@ function renderTabs() {
 
 async function select(id) {
   current = await api(`/api/parents/${id}`);
-  history.replaceState(null, "", `/?p=${id}`);
+  history.replaceState(null, "", `/family?p=${id}`);
   $("tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
   await render();
   $("dash").classList.remove("hidden");
