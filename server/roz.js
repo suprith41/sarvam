@@ -69,14 +69,35 @@ function transcriptText(parent, call) {
     .join("\n");
 }
 
+function normalizeReport(report = {}) {
+  const medicines = [];
+  let nested = {};
+  for (const item of Array.isArray(report.medicines) ? report.medicines : []) {
+    if (item?.name) medicines.push({ name: item.name, taken: item.taken ?? null });
+    else if (item && typeof item === "object") nested = { ...nested, ...item };
+  }
+  const merged = { ...nested, ...report };
+  return {
+    feeling: merged.feeling ?? null,
+    walked: merged.walked ?? null,
+    walk_minutes: merged.walk_minutes ?? null,
+    medicines,
+    bp: merged.bp ?? null,
+    sugar: merged.sugar ?? null,
+    concerns: Array.isArray(merged.concerns) ? merged.concerns : [],
+    message_for_family: merged.message_for_family ?? null,
+    summary: typeof merged.summary === "string" ? merged.summary : "",
+  };
+}
+
 // Sarvam 105B turns the conversation into a structured report plus a short summary for the family.
 async function buildReport(parent, call) {
   const familyLanguage = languageName(parent.familyLanguage || "en-IN");
   const medicineNames = (parent.routine?.medicines ?? []).map((m) => m.name);
-  return chatJson([
+  const messages = [
     {
       role: "system",
-      content: `You read transcripts of a daily check-in call between Roz and an older parent, and report what was said. Only report what the parent actually said; use null when something was not discussed. Reply with one JSON object and nothing else.`,
+      content: `You read transcripts of a daily check-in call between Roz and an older parent, and report what was said. Only report what the parent actually said; use null when something was not discussed. Reply with one JSON object and nothing else. Put every key at the top level. medicines must list every routine medicine, and must not contain bp, sugar, summary or any other key.`,
     },
     {
       role: "user",
@@ -99,7 +120,13 @@ Return JSON with exactly these keys:
   "summary": 2 to 4 short, warm sentences in ${familyLanguage} for the family, starting with "${parent.addressAs}", covering how they feel, the walk, medicines, readings and any worry. Written to be read aloud.
 }`,
     },
-  ]);
+  ];
+  let report = normalizeReport(await chatJson(messages));
+  const expected = medicineNames.length;
+  if (!report.summary || report.medicines.length < expected) {
+    report = normalizeReport(await chatJson(messages));
+  }
+  return report;
 }
 
 // Sarvam Prism decides whether the family should be alerted, with calibrated probabilities.
