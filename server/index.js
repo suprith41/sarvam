@@ -1,0 +1,182 @@
+import "dotenv/config";
+import path from "node:path";
+import express from "express";
+import multer from "multer";
+import { client, MODELS, transcribe } from "./sarvam.js";
+import { LANGUAGES, isLanguage } from "./languages.js";
+import * as store from "./store.js";
+import { finishCall, nextRozTurn, readPrescription } from "./roz.js";
+
+const app = express();
+const PUBLIC_DIR = path.resolve("public");
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+const ACCESS_CODE = process.env.ROZ_ACCESS_CODE || "";
+
+app.use(express.json({ limit: "1mb" }));
+
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+// The family dashboard can be locked with a shared code. Call links stay open: each one
+// carries the parent's unguessable id, so the parent never has to type anything.
+function familyOnly(req, res, next) {
+  if (!ACCESS_CODE || req.get("x-roz-code") === ACCESS_CODE) return next();
+  res.status(401).json({ error: "Enter the family access code." });
+}
+
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true, sarvamConfigured: Boolean(client), locked: Boolean(ACCESS_CODE), models: MODELS });
+});
+
+app.get("/api/languages", (req, res) => res.json(LANGUAGES));
+
+function cleanParent(body) {
+  const errors = [];
+  const text = (v, max = 120) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const parent = {
+    name: text(body.name),
+    addressAs: text(body.addressAs) || text(body.name),
+    familyName: text(body.familyName),
+    language: body.language,
+    familyLanguage: body.familyLanguage || "en-IN",
+    callTime: /^\d{2}:\d{2}$/.test(body.callTime) ? body.callTime : "19:00",
+    routine: {
+      walk: body.routine?.walk !== false,
+      checkBp: Boolean(body.routine?.checkBp),
+      checkSugar: Boolean(body.routine?.checkSugar),
+      advice: text(body.routine?.advice, 500),
+      medicines: (Array.isArray(body.routine?.medicines) ? body.routine.medicines : [])
+        .slice(0, 15)
+        .map((m) => ({ name: text(m?.name), dose: text(m?.dose), timing: text(m?.timing) }))
+        .filter((m) => m.name),
+    },
+  };
+  if (!parent.name) errors.push("Name is required.");
+  if (!isLanguage(parent.language)) errors.push("Pick the language Roz should speak.");
+  if (!isLanguage(parent.familyLanguage)) errors.push("Pick a language for the family summary.");
+  return { parent, errors };
+}
+
+function withLastCall(parent) {
+  const last = store.callsForParent(parent.id).find((c) => c.status === "done") ?? null;
+  return { ...parent, lastCall: last };
+}
+
+app.get("/api/parents", familyOnly, (req, res) => {
+  res.json(store.listParents().map(withLastCall));
+});
+
+app.get("/api/parents/:id", familyOnly, (req, res) => {
+  const parent = store.getParent(req.params.id);
+  if (!parent) return res.status(404).json({ error: "Not found." });
+  res.json({ ...parent, calls: store.callsForParent(parent.id).filter((c) => c.status === "done") });
+});
+
+app.post("/api/parents", familyOnly, wrap(async (req, res) => {
+  const { parent, errors } = cleanParent(req.body);
+  if (errors.length) return res.status(400).json({ error: errors.join(" ") });
+  res.status(201).json(await store.createParent(parent));
+}));
+
+app.put("/api/parents/:id", familyOnly, wrap(async (req, res) => {
+  if (!store.getParent(req.params.id)) return res.status(404).json({ error: "Not found." });
+  const { parent, errors } = cleanParent(req.body);
+  if (errors.length) return res.status(400).json({ error: errors.join(" ") });
+  res.json(await store.updateParent(req.params.id, parent));
+}));
+
+app.delete("/api/parents/:id", familyOnly, wrap(async (req, res) => {
+  await store.deleteParent(req.params.id);
+  res.status(204).end();
+}));
+
+app.post("/api/prescriptions/read", familyOnly, upload.single("file"), wrap(async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "Attach a photo or PDF of the prescription." });
+  res.json(await readPrescription(req.file));
+}));
+
+// --- The call itself, opened by the parent from a shared link ---
+
+app.get("/api/call/:parentId", (req, res) => {
+  const parent = store.getParent(req.params.parentId);
+  if (!parent) return res.status(404).json({ error: "This call link is not valid." });
+  res.json({ addressAs: parent.addressAs, language: parent.language, familyName: parent.familyName });
+});
+
+app.post("/api/call/:parentId/start", wrap(async (req, res) => {
+  const parent = store.getParent(req.params.parentId);
+  if (!parent) return res.status(404).json({ error: "This call link is not valid." });
+  const call = await store.createCall(parent.id);
+  const turn = await nextRozTurn(parent, call).catch(async (err) => {
+    call.status = "failed";
+    await store.updateCall(call);
+    throw err;
+  });
+  call.turns.push({ role: "roz", text: turn.text, at: new Date().toISOString() });
+  await store.updateCall(call);
+  res.json({ callId: call.id, text: turn.text, audio: turn.audio, done: turn.done });
+}));
+
+function liveCall(req, res) {
+  const call = store.getCall(req.params.callId);
+  const parent = call && store.getParent(call.parentId);
+  if (!call || !parent) {
+    res.status(404).json({ error: "Call not found." });
+    return {};
+  }
+  if (call.status !== "live") {
+    res.status(409).json({ error: "This call has ended." });
+    return {};
+  }
+  return { call, parent };
+}
+
+app.post("/api/calls/:callId/turn", upload.single("audio"), wrap(async (req, res) => {
+  const { call, parent } = liveCall(req, res);
+  if (!call) return;
+  const heard = req.file && req.file.size > 1000 ? await transcribe(req.file.buffer, req.file.mimetype, parent.language) : "";
+  call.turns.push({ role: "parent", text: heard, at: new Date().toISOString() });
+  const turn = await nextRozTurn(parent, call);
+  call.turns.push({ role: "roz", text: turn.text, at: new Date().toISOString() });
+  await store.updateCall(call);
+  res.json({ heard, text: turn.text, audio: turn.audio, done: turn.done });
+}));
+
+app.post("/api/calls/:callId/end", wrap(async (req, res) => {
+  const { call, parent } = liveCall(req, res);
+  if (!call) return;
+  call.status = "summarising";
+  await store.updateCall(call);
+  try {
+    const result = await finishCall(parent, call);
+    call.report = result.report;
+    call.assessment = result.assessment;
+    call.summary = result.summary;
+    call.summaryAudio = result.summaryAudio ? await store.saveAudio(`${call.id}.wav`, result.summaryAudio) : null;
+    call.status = "done";
+  } catch (err) {
+    call.status = "live";
+    throw err;
+  } finally {
+    call.endedAt = new Date().toISOString();
+    await store.updateCall(call);
+  }
+  res.json({ summary: call.summary });
+}));
+
+app.use("/audio", express.static(store.AUDIO_DIR));
+app.use(express.static(PUBLIC_DIR));
+app.get("/call/:parentId", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "call.html")));
+app.get("/setup", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "setup.html")));
+
+app.use((err, req, res, next) => {
+  const status = err.statusCode || err.status || 500;
+  const detail = err.body?.error?.message || err.body?.message || err.message;
+  console.error(`[${req.method} ${req.path}]`, status, detail);
+  res.status(status >= 400 && status < 600 ? status : 500).json({ error: detail || "Something went wrong." });
+});
+
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => {
+  console.log(`Roz is running on http://localhost:${port}`);
+  if (!client) console.warn("SARVAM_API_KEY is not set: calls and prescription reading will fail until you add it to .env");
+});

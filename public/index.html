@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roz · daily call to family</title>
+  <meta name="description" content="Roz calls your parents every day in their own language, checks on their walk, medicines and mood, and sends you a short voice summary.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%236965DB'/></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>Roz</h1>
+      <span class="tag">daily call to family</span>
+      <nav><a class="btn" href="/setup">+ Add a parent</a></nav>
+    </header>
+
+    <div id="notice" class="alert hidden"></div>
+
+    <section id="empty" class="empty hidden">
+      <h2>Set up the first daily call</h2>
+      <p class="muted">Add Amma or Appa, take a photo of the prescription, and Roz will check in every day in their language.</p>
+      <a class="btn primary" href="/setup">Add a parent</a>
+      <img src="/sketch.png" alt="Rough sketch: Amma answers Roz's call, then the family sees today's checklist and a voice summary.">
+    </section>
+
+    <div id="tabs" class="tabs"></div>
+
+    <main id="dash" class="hidden stack">
+      <div id="alert" class="alert hidden"></div>
+
+      <h2 id="todayWith"></h2>
+
+      <div class="grid">
+        <div class="card tint stack">
+          <h2 id="pName"></h2>
+          <div id="pMeta"></div>
+          <div class="row">
+            <a id="editLink" class="btn small">Edit routine</a>
+          </div>
+        </div>
+
+        <div class="card tint">
+          <h2>Today</h2>
+          <div id="today"></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card stack">
+          <a id="callNow" class="btn primary big" target="_blank" rel="noopener">Call now</a>
+          <p class="small muted">Opens the call on this device. To ring them, send them the link below. They tap it and talk, no app needed.</p>
+          <div class="row">
+            <button id="copyLink" class="btn">Copy call link</button>
+            <a id="waLink" class="btn" target="_blank" rel="noopener">Send on WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="card tint">
+          <h2>Voice summary</h2>
+          <div id="summary"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Past calls</h2>
+        <div id="history"></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

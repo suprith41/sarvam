@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roz · set up a daily call</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%236965DB'/></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1><a href="/" style="text-decoration:none;color:inherit">Roz</a></h1>
+      <span class="tag" id="heading">set up a daily call</span>
+    </header>
+
+    <form id="form" class="stack">
+      <div class="card stack">
+        <h2>1 · Who should Roz call?</h2>
+        <div class="grid">
+          <div><label for="name">Their name</label><input id="name" required placeholder="Lakshmi"></div>
+          <div><label for="addressAs">Roz calls them</label><input id="addressAs" placeholder="Amma"></div>
+          <div><label for="language">Language Roz speaks</label><select id="language" required></select></div>
+          <div><label for="callTime">Daily call time</label><input id="callTime" type="time" value="19:00"></div>
+          <div><label for="familyName">Your name</label><input id="familyName" placeholder="Suprith"></div>
+          <div><label for="familyLanguage">Your summary language</label><select id="familyLanguage"></select></div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>2 · Photo of the prescription</h2>
+        <p class="muted">Roz reads the medicines with Sarvam Document AI. Check them below before saving, because Roz asks about exactly this list.</p>
+        <div class="row">
+          <input id="file" type="file" accept="image/*,application/pdf" capture="environment" style="max-width:340px">
+          <button id="read" type="button" class="btn">Read prescription</button>
+          <span id="readStatus" class="muted small"></span>
+        </div>
+      </div>
+
+      <div class="card tint stack">
+        <h2>3 · Confirm the routine</h2>
+        <table class="meds">
+          <thead><tr><td><label>Medicine</label></td><td><label>Dose</label></td><td><label>When</label></td><td></td></tr></thead>
+          <tbody id="meds"></tbody>
+        </table>
+        <button id="addMed" type="button" class="btn small">+ Add medicine</button>
+        <div class="inline">
+          <label><input id="walk" type="checkbox" checked> Ask about a walk</label>
+          <label><input id="checkBp" type="checkbox"> Ask for BP</label>
+          <label><input id="checkSugar" type="checkbox"> Ask for sugar</label>
+        </div>
+        <div><label for="advice">Doctor's other advice</label><textarea id="advice" rows="2" placeholder="Walk 30 minutes daily, check sugar before breakfast"></textarea></div>
+      </div>
+
+      <p class="small muted">Roz only checks in. It never gives medical advice or changes a dose. If something sounds wrong, it tells you.</p>
+      <div class="row">
+        <button class="btn primary big" style="max-width:360px" type="submit">Save routine</button>
+        <button id="remove" type="button" class="btn hidden" style="border-color:var(--warn);color:var(--warn)">Remove</button>
+      </div>
+      <p id="error" class="alert hidden"></p>
+    </form>
+  </div>
+  <script type="module" src="/setup.js"></script>
+</body>
+</html>

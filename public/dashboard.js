@@ -1,0 +1,148 @@
+import { api, dayOf, esc, isToday, languageName, timeOf, toast } from "/common.js";
+
+const $ = (id) => document.getElementById(id);
+let parents = [];
+let current = null;
+
+const WELLBEING_TEXT = { "very unwell": "Very unwell", unwell: "Unwell", okay: "Okay", well: "Well", "very well": "Very well" };
+
+async function load() {
+  const health = await api("/api/health");
+  if (!health.sarvamConfigured) {
+    $("notice").innerHTML = "<h3>Sarvam API key missing</h3>Add <code>SARVAM_API_KEY</code> to <code>.env</code> and restart the server. Calls and prescription reading need it.";
+    $("notice").classList.remove("hidden");
+  }
+
+  parents = await api("/api/parents");
+  if (!parents.length) {
+    $("empty").classList.remove("hidden");
+    return;
+  }
+  const wanted = new URLSearchParams(location.search).get("p");
+  renderTabs();
+  await select(parents.find((p) => p.id === wanted)?.id ?? parents[0].id);
+}
+
+function renderTabs() {
+  $("tabs").innerHTML = parents.length > 1
+    ? parents.map((p) => `<button data-id="${p.id}">${esc(p.addressAs)}</button>`).join("")
+    : "";
+  $("tabs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => select(b.dataset.id)));
+}
+
+async function select(id) {
+  current = await api(`/api/parents/${id}`);
+  history.replaceState(null, "", `/?p=${id}`);
+  $("tabs").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  await render();
+  $("dash").classList.remove("hidden");
+}
+
+function callUrl() {
+  return `${location.origin}/call/${current.id}`;
+}
+
+async function render() {
+  const p = current;
+  const last = p.calls[0] ?? null;
+  const lang = await languageName(p.language);
+
+  $("todayWith").textContent = `Today with ${p.addressAs}`;
+  $("pName").textContent = p.addressAs;
+  $("pMeta").innerHTML = `
+    <div>Language: <b>${esc(lang)}</b></div>
+    <div>Daily call: <b>${esc(p.callTime)}</b></div>
+    <div>Last call: <b>${last ? `${dayOf(last.endedAt)}, ${timeOf(last.endedAt)}` : "not yet"}</b></div>
+    <div class="small muted">${p.routine.medicines.length} medicine${p.routine.medicines.length === 1 ? "" : "s"} in the routine</div>`;
+  $("editLink").href = `/setup?edit=${p.id}`;
+  $("callNow").href = callUrl();
+
+  const message = `Roz will call you every day. Tap this link to talk: ${callUrl()}`;
+  $("waLink").href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+  renderToday(isToday(last?.endedAt) ? last : null);
+  renderSummary(last);
+  renderAlert(isToday(last?.endedAt) ? last : null);
+  renderHistory(p.calls);
+}
+
+function check(state, label) {
+  const cls = state === true ? "yes" : state === false ? "no" : "";
+  const mark = state === true ? "✓" : state === false ? "✗" : "";
+  return `<div class="check ${cls}"><span class="box">${mark}</span>${esc(label)}</div>`;
+}
+
+function renderToday(call) {
+  const r = call?.report;
+  const routine = current.routine;
+  if (!r) {
+    $("today").innerHTML = `<p class="muted">No call yet today. Roz checks in at ${esc(current.callTime)}.</p>`;
+    return;
+  }
+  const items = [];
+  if (routine.walk) items.push(check(r.walked, r.walk_minutes ? `Walk, about ${r.walk_minutes} min` : "Walk"));
+  if (routine.medicines.length) {
+    const meds = call.assessment?.medicines;
+    items.push(check(meds === "all_taken" ? true : meds === "some_missed" || meds === "none_taken" ? false : null, "Medicines"));
+    for (const m of r.medicines ?? []) items.push(`<div class="small muted" style="margin-left:36px">${m.taken === true ? "✓" : m.taken === false ? "✗" : "?"} ${esc(m.name)}</div>`);
+  }
+  if (routine.checkBp) items.push(check(r.bp ? true : null, r.bp ? `BP ${r.bp}` : "BP"));
+  if (routine.checkSugar) items.push(check(r.sugar ? true : null, r.sugar ? `Sugar ${r.sugar}` : "Sugar"));
+  if (call.assessment?.wellbeing) items.push(`<p>Feeling: <span class="pill">${esc(WELLBEING_TEXT[call.assessment.wellbeing] ?? call.assessment.wellbeing)}</span> ${r.feeling ? esc(r.feeling) : ""}</p>`);
+  $("today").innerHTML = items.join("");
+}
+
+function renderSummary(call) {
+  if (!call) {
+    $("summary").innerHTML = `<p class="muted">After each call, you'll hear a short summary here.</p>`;
+    return;
+  }
+  $("summary").innerHTML = `
+    <p class="small muted">${dayOf(call.endedAt)}, ${timeOf(call.endedAt)}</p>
+    <p>${esc(call.summary)}</p>
+    ${call.report?.message_for_family ? `<p><b>Message for you:</b> ${esc(call.report.message_for_family)}</p>` : ""}
+    ${call.summaryAudio ? `<audio controls preload="none" src="${call.summaryAudio}"></audio>` : ""}`;
+}
+
+function renderAlert(call) {
+  const a = call?.assessment;
+  if (!a?.alert) {
+    $("alert").classList.add("hidden");
+    return;
+  }
+  const concerns = call.report?.concerns?.length ? call.report.concerns.map(esc).join(", ") : "Something in today's call needs your attention.";
+  $("alert").innerHTML = `<h3>Call ${esc(current.addressAs)} today</h3>${concerns}`;
+  $("alert").classList.remove("hidden");
+}
+
+function transcript(call) {
+  return call.turns.map((t) => {
+    const who = t.role === "roz" ? "Roz" : current.addressAs;
+    const tr = t.translated ? `<span class="tr">${esc(t.translated)}</span>` : "";
+    return `<p><span class="who">${esc(who)}:</span> ${esc(t.text || "(silence)")}${tr}</p>`;
+  }).join("");
+}
+
+function renderHistory(calls) {
+  if (!calls.length) {
+    $("history").innerHTML = `<p class="muted">No calls yet. Press <b>Call now</b> to try the first one.</p>`;
+    return;
+  }
+  $("history").innerHTML = calls.map((c) => `
+    <details class="history">
+      <summary><b>${dayOf(c.endedAt)}, ${timeOf(c.endedAt)}</b> · ${c.assessment?.alert ? "⚠️ needs attention · " : ""}${esc(c.summary?.slice(0, 90) ?? "")}${(c.summary?.length ?? 0) > 90 ? "…" : ""}</summary>
+      <div class="transcript">${transcript(c)}</div>
+    </details>`).join("");
+}
+
+$("copyLink").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(callUrl());
+  toast("Call link copied");
+});
+
+window.addEventListener("focus", () => current && select(current.id));
+
+load().catch((err) => {
+  $("notice").textContent = err.message;
+  $("notice").classList.remove("hidden");
+});
