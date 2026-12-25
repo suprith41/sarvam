@@ -91,9 +91,90 @@ function makeRunner(svg, d, color) {
   return path;
 }
 
+const routePointCache = new Map();
+
+function routePoints(svg, d) {
+  const key = `${svg.classList.contains("hero-lines-left") ? "L" : "R"}:${d}`;
+  if (routePointCache.has(key)) return routePointCache.get(key);
+  const path = makeRunner(svg, d, "blue");
+  const length = path.getTotalLength();
+  const points = [];
+  for (let i = 0; i <= 28; i += 1) {
+    const point = path.getPointAtLength((length * i) / 28);
+    points.push(point);
+  }
+  path.remove();
+  routePointCache.set(key, points);
+  return points;
+}
+
+function routesConflict(svg, a, b, tolerance = 22) {
+  const left = routePoints(svg, a);
+  const right = routePoints(svg, b);
+  const limit = tolerance * tolerance;
+  for (const point of left) {
+    for (const other of right) {
+      const dx = point.x - other.x;
+      const dy = point.y - other.y;
+      if (dx * dx + dy * dy <= limit) return true;
+    }
+  }
+  return false;
+}
+
+function headingTextBounds() {
+  const heading = document.querySelector(".hero h1");
+  if (!heading) return null;
+  let left = Infinity;
+  let right = -Infinity;
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    if (node.textContent.trim()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      if (box.width) {
+        left = Math.min(left, box.left);
+        right = Math.max(right, box.right);
+      }
+    }
+    node = walker.nextNode();
+  }
+  return Number.isFinite(left) ? { left, right } : null;
+}
+
+function fitHeroLines() {
+  const left = document.querySelector(".hero-lines-left");
+  const right = document.querySelector(".hero-lines:not(.hero-lines-left)");
+  const bounds = headingTextBounds();
+  if (!left || !right || !bounds) return;
+  const pad = window.innerWidth < 700 ? 8 : 36;
+  const leftBox = left.getBoundingClientRect();
+  const rightBox = right.getBoundingClientRect();
+  const leftClip = Math.max(0, leftBox.right - (bounds.left - pad));
+  const rightClip = Math.max(0, bounds.right + pad - rightBox.left);
+  const fade = 48;
+  const leftMask = `linear-gradient(to right, #000 0, #000 calc(100% - ${leftClip + fade}px), transparent calc(100% - ${leftClip}px))`;
+  const rightMask = `linear-gradient(to left, #000 0, #000 calc(100% - ${rightClip + fade}px), transparent calc(100% - ${rightClip}px))`;
+  left.style.clipPath = `inset(0 ${leftClip}px 0 0)`;
+  right.style.clipPath = `inset(0 0 0 ${rightClip}px)`;
+  left.style.maskImage = leftMask;
+  left.style.webkitMaskImage = leftMask;
+  right.style.maskImage = rightMask;
+  right.style.webkitMaskImage = rightMask;
+}
+
 async function runDash(svg, routes, reduceMotion, busy) {
-  const free = routes.filter((route) => !busy.has(route));
-  const d = pick(free.length ? free : routes);
+  const free = routes.filter((route) => {
+    if (busy.has(route)) return false;
+    return ![...busy].some((active) => routesConflict(svg, route, active));
+  });
+  if (!free.length) {
+    await wait(220 + Math.random() * 400);
+    return;
+  }
+  const d = pick(free);
   busy.add(d);
   const color = Math.random() < 0.62 ? "blue" : "orange";
   const path = makeRunner(svg, d, color);
@@ -126,10 +207,11 @@ async function runDash(svg, routes, reduceMotion, busy) {
 async function loopSide(svg, routes, reduceMotion) {
   const busy = new Set();
   if (reduceMotion) {
-    await Promise.all([runDash(svg, routes, true, busy), runDash(svg, routes, true, busy)]);
+    await runDash(svg, routes, true, busy);
+    await runDash(svg, routes, true, busy);
     return;
   }
-  const workers = 5;
+  const workers = 4;
   await Promise.all(Array.from({ length: workers }, async (_, i) => {
     await wait(i * 280 + Math.random() * 900);
     while (svg.isConnected) {
@@ -143,6 +225,9 @@ function startHeroLines() {
   const left = document.querySelector(".hero-lines-left");
   const right = document.querySelector(".hero-lines:not(.hero-lines-left)");
   if (!left || !right) return;
+  fitHeroLines();
+  window.addEventListener("resize", fitHeroLines);
+  document.fonts?.ready.then(fitHeroLines);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   loopSide(left, LEFT_ROUTES, reduceMotion);
   loopSide(right, RIGHT_ROUTES, reduceMotion);
