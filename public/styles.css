@@ -12,6 +12,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "Satoshi";
   src: url("/fonts/Satoshi-Light.ttf") format("truetype");
   font-weight: 300;
@@ -80,8 +87,8 @@
   --warn: #d9480f;
   --ok: #1f9d6b;
   --sans: "Lexend", system-ui, sans-serif;
-  --display: "Urbanist", "Outfit", system-ui, sans-serif;
-  --italic: "Urbanist", "Outfit", system-ui, sans-serif;
+  --display: "Space Grotesk", "Urbanist", system-ui, sans-serif;
+  --italic: "Space Grotesk", "Urbanist", system-ui, sans-serif;
   --orange: #ff6711;
   --sky: #5491ff;
   --grad: linear-gradient(90deg, #0021ff -16.75%, #2a00cd 113.25%);
@@ -381,10 +388,10 @@ section[id] { scroll-margin-top: 120px; }
 .hero h1 em {
   display: block;
   font-family: var(--italic);
-  font-style: oblique 10deg;
+  font-style: oblique 14deg;
   font-weight: 700;
   font-synthesis: style;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.045em;
 }
 .hero p {
   max-width: 750px;
@@ -508,7 +515,7 @@ section[id] { scroll-margin-top: 120px; }
 }
 .how-copy h2 em {
   font-family: var(--italic);
-  font-style: oblique 10deg;
+  font-style: oblique 14deg;
   font-weight: 700;
   font-synthesis: style;
   letter-spacing: -0.04em;
@@ -532,7 +539,7 @@ section[id] { scroll-margin-top: 120px; }
   font: 300 clamp(36px, 5vw, 64px)/1.1 var(--display);
   letter-spacing: -0.05em;
 }
-.formula h2 em { font-family: var(--italic); font-style: oblique 10deg; font-weight: 700; font-synthesis: style; letter-spacing: -0.05em; }
+.formula h2 em { font-family: var(--italic); font-style: oblique 14deg; font-weight: 700; font-synthesis: style; letter-spacing: -0.05em; }
 .formula-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -613,7 +620,7 @@ section[id] { scroll-margin-top: 120px; }
 .footer-split h2:last-child { text-align: left; padding-left: 12px; }
 .footer-split h2 em {
   font-family: var(--italic);
-  font-style: oblique 10deg;
+  font-style: oblique 14deg;
   font-weight: 700;
   font-synthesis: style;
 }
