@@ -35,8 +35,8 @@ Roz speaks and understands Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Be
 You need Node.js 20 or newer and a Sarvam API key from [indus.sarvam.ai](https://indus.sarvam.ai/key-management).
 
 ```bash
-git clone https://github.com/<you>/roz.git
-cd roz
+git clone https://github.com/suprith41/sarvam.git
+cd sarvam
 npm install
 cp .env.example .env      # then paste your key after SARVAM_API_KEY=
 npm run smoke             # checks every Sarvam product with your key
