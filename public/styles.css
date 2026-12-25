@@ -5,6 +5,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Urbanist";
+  src: url("/fonts/Urbanist.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "Satoshi";
   src: url("/fonts/Satoshi-Light.ttf") format("truetype");
   font-weight: 300;
@@ -73,8 +80,8 @@
   --warn: #d9480f;
   --ok: #1f9d6b;
   --sans: "Lexend", system-ui, sans-serif;
-  --display: "Satoshi", "Outfit", system-ui, sans-serif;
-  --italic: "Satoshi", "Outfit", system-ui, sans-serif;
+  --display: "Urbanist", "Outfit", system-ui, sans-serif;
+  --italic: "Urbanist", "Outfit", system-ui, sans-serif;
   --orange: #ff6711;
   --sky: #5491ff;
   --grad: linear-gradient(90deg, #0021ff -16.75%, #2a00cd 113.25%);
@@ -319,8 +326,9 @@ section[id] { scroll-margin-top: 120px; }
 .hero h1 em {
   display: block;
   font-family: var(--italic);
-  font-style: italic;
+  font-style: oblique 10deg;
   font-weight: 700;
+  font-synthesis: style;
   letter-spacing: -0.06em;
 }
 .hero p {
@@ -445,8 +453,9 @@ section[id] { scroll-margin-top: 120px; }
 }
 .how-copy h2 em {
   font-family: var(--italic);
-  font-style: italic;
+  font-style: oblique 10deg;
   font-weight: 700;
+  font-synthesis: style;
   letter-spacing: -0.04em;
 }
 .how-copy p { color: #b4b4b4; margin: 0 0 16px; font-weight: 300; }
@@ -468,7 +477,7 @@ section[id] { scroll-margin-top: 120px; }
   font: 300 clamp(36px, 5vw, 64px)/1.1 var(--display);
   letter-spacing: -0.05em;
 }
-.formula h2 em { font-family: var(--italic); font-style: italic; font-weight: 700; letter-spacing: -0.05em; }
+.formula h2 em { font-family: var(--italic); font-style: oblique 10deg; font-weight: 700; font-synthesis: style; letter-spacing: -0.05em; }
 .formula-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -549,8 +558,9 @@ section[id] { scroll-margin-top: 120px; }
 .footer-split h2:last-child { text-align: left; padding-left: 12px; }
 .footer-split h2 em {
   font-family: var(--italic);
-  font-style: italic;
+  font-style: oblique 10deg;
   font-weight: 700;
+  font-synthesis: style;
 }
 .footer-split img { width: 148px; height: 148px; }
 .footer-top p {
