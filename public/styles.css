@@ -309,11 +309,66 @@ section[id] { scroll-margin-top: 120px; }
 }
 .hero-lines {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(720px, 58vw);
+  right: -6%;
+  top: 0;
   height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 1;
   pointer-events: none;
   z-index: 0;
+}
+.hero-lines .runner {
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: butt;
+  stroke-dasharray: 148 4000;
+  stroke-dashoffset: 148;
+  opacity: 0;
+  animation: 11.333s linear infinite;
+}
+.hero-lines .blue { stroke: #5491ff; }
+.hero-lines .orange { stroke: #ff6711; }
+.hero-lines .run-a { animation-name: line-a; }
+.hero-lines .run-b { animation-name: line-b; }
+.hero-lines .run-c { animation-name: line-c; }
+.hero-lines .run-d { animation-name: line-d; }
+.hero-lines .run-e { animation-name: line-e; }
+@keyframes line-a {
+  0%, 1.4% { opacity: 0; stroke-dashoffset: 148; }
+  1.6% { opacity: 1; stroke-dashoffset: 148; }
+  37.8% { opacity: 1; stroke-dashoffset: -1073; }
+  38.2%, 100% { opacity: 0; stroke-dashoffset: -1073; }
+}
+@keyframes line-b {
+  0%, 18.7% { opacity: 0; stroke-dashoffset: 148; }
+  19% { opacity: 1; stroke-dashoffset: 148; }
+  56.3% { opacity: 1; stroke-dashoffset: -1071; }
+  56.7%, 100% { opacity: 0; stroke-dashoffset: -1071; }
+}
+@keyframes line-c {
+  0%, 62% { opacity: 0; stroke-dashoffset: 148; }
+  62.3% { opacity: 1; stroke-dashoffset: 148; }
+  99.4% { opacity: 1; stroke-dashoffset: -1071; }
+  99.7%, 100% { opacity: 0; stroke-dashoffset: -1071; }
+}
+@keyframes line-d {
+  0%, 2.4% { opacity: 0; stroke-dashoffset: 148; }
+  2.7% { opacity: 1; stroke-dashoffset: 148; }
+  17.3% { opacity: 1; stroke-dashoffset: -300; }
+  17.7%, 100% { opacity: 0; stroke-dashoffset: -300; }
+}
+@keyframes line-e {
+  0%, 43.4% { opacity: 0; stroke-dashoffset: 148; }
+  43.7% { opacity: 1; stroke-dashoffset: 148; }
+  80.1% { opacity: 1; stroke-dashoffset: -1073; }
+  80.5%, 100% { opacity: 0; stroke-dashoffset: -1073; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-lines .runner { animation: none; opacity: 1; stroke-dashoffset: -220; }
+  .hero-lines .run-b, .hero-lines .run-c, .hero-lines .run-d { opacity: 0; }
+}
+@media (min-width: 981px) and (max-width: 1379px) {
+  .hero-lines { right: -10%; }
 }
 .hero h1, .hero p, .hero-stats, .hero-clock, .hero-float { position: relative; z-index: 1; }
 .hero h1 {
@@ -787,7 +842,7 @@ body.call { background: #f4f7ff; min-height: 100vh; }
   .marquee-actions { padding: 8px 14px; }
   .how-grid, .formula-grid, .footer-menus, .footer-contact { grid-template-columns: 1fr; }
   .hero { padding: 48px 20px 140px; }
-  .hero-lines { opacity: 0.35; width: 70vw; }
+  .hero-lines { right: -28%; top: 8%; height: 78%; opacity: 0.7; }
   .hero-stats { margin-top: 40px; }
   .hero-clock { left: 20px; bottom: 24px; }
   .hero-float { right: 16px; bottom: 24px; }
