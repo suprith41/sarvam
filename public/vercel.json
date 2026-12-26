@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/video", "destination": "/video.html" },
+    { "source": "/family", "destination": "/family.html" },
+    { "source": "/setup", "destination": "/setup.html" },
+    { "source": "/call/:parentId", "destination": "/call.html" }
+  ]
+}

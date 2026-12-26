@@ -55,6 +55,8 @@ Roz is a single Node.js server with no build step. On Render, Railway or any Nod
 - Start command: `npm start`
 - Environment: `SARVAM_API_KEY`, and optionally `ROZ_ACCESS_CODE` to lock the family dashboard
 
+The demo video is at `/video` on the Node server, and at `/video.html` on a static host. `vercel.json` rewrites `/video` to that page. Calls and the family dashboard still need the Node server.
+
 Data is stored in `data/db.json`. On hosts with temporary disks, attach a persistent disk and set `ROZ_DATA_DIR` to its path.
 
 ## Project layout
