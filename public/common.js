@@ -37,7 +37,7 @@ export async function api(path, { method = "GET", body, form } = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (data.error) throw new Error(data.error);
-    if (res.status === 404) throw new Error("Roz server API is not available on this host. Start the Node server and open that address.");
+    if (res.status === 404) throw new Error("Roz server API is not available on this host. On Vercel, set Root Directory to the repo root, Framework Preset to Express, add SARVAM_API_KEY, and redeploy.");
     throw new Error(`Request failed (${res.status})`);
   }
   return data;

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Roz calls older parents every day in their own language and sends the family a short voice summary. Built on Sarvam AI.",
   "type": "module",
-  "main": "server/index.js",
+  "main": "server.js",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",

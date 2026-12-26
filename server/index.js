@@ -1,5 +1,6 @@
 import "dotenv/config";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import multer from "multer";
 import { client, MODELS, transcribe } from "./sarvam.js";
@@ -8,7 +9,7 @@ import * as store from "./store.js";
 import { finishCall, nextRozTurn, readPrescription } from "./roz.js";
 
 const app = express();
-const PUBLIC_DIR = path.resolve("public");
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 const ACCESS_CODE = process.env.ROZ_ACCESS_CODE || "";
 
@@ -188,8 +189,13 @@ app.use((err, req, res, next) => {
   res.status(status >= 400 && status < 600 ? status : 500).json({ error: detail });
 });
 
-const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => {
-  console.log(`Roz is running on http://localhost:${port}`);
-  if (!client) console.warn("SARVAM_API_KEY is not set: calls and prescription reading will fail until you add it to .env");
-});
+export default app;
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (!process.env.VERCEL && isDirectRun) {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, () => {
+    console.log(`Roz is running on http://localhost:${port}`);
+    if (!client) console.warn("SARVAM_API_KEY is not set: calls and prescription reading will fail until you add it to .env");
+  });
+}

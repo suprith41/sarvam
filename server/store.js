@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const DATA_DIR = process.env.ROZ_DATA_DIR || path.resolve("data");
+const DATA_DIR = process.env.ROZ_DATA_DIR || (process.env.VERCEL ? "/tmp/roz-data" : path.resolve("data"));
 const DB_FILE = path.join(DATA_DIR, "db.json");
 export const AUDIO_DIR = path.join(DATA_DIR, "audio");
 
