@@ -24,6 +24,30 @@ function readMeds() {
     .filter((m) => m.name);
 }
 
+function reminderRow(reminder = {}) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input class="r-title" value="${esc(reminder.title)}" placeholder="Doctor visit"></td>
+    <td><input class="r-date" type="date" value="${esc(reminder.dueDate)}"></td>
+    <td><button type="button" class="x" title="Remove">×</button></td>`;
+  tr.querySelector(".x").addEventListener("click", () => tr.remove());
+  $("reminders").append(tr);
+}
+
+function readReminders() {
+  return [...$("reminders").querySelectorAll("tr")]
+    .map((tr) => ({
+      title: tr.querySelector(".r-title").value.trim(),
+      dueDate: tr.querySelector(".r-date").value,
+    }))
+    .filter((r) => r.title && r.dueDate);
+}
+
+function fillReminders(list) {
+  $("reminders").innerHTML = "";
+  (list ?? []).forEach(reminderRow);
+}
+
 function fillLanguages(langs) {
   const options = langs.map((l) => `<option value="${l.code}">${esc(l.name)}${l.native !== l.name ? ` · ${esc(l.native)}` : ""}</option>`).join("");
   $("language").innerHTML = options;
@@ -66,10 +90,12 @@ async function init() {
   $("meds").innerHTML = "";
   p.routine.medicines.forEach(medRow);
   if (!p.routine.medicines.length) medRow();
+  fillReminders(p.routine.reminders);
   $("remove").classList.remove("hidden");
 }
 
 $("addMed").addEventListener("click", () => medRow());
+$("addReminder").addEventListener("click", () => reminderRow());
 
 $("read").addEventListener("click", async () => {
   const file = $("file").files[0];
@@ -90,10 +116,14 @@ $("read").addEventListener("click", async () => {
     $("meds").innerHTML = "";
     rx.medicines.forEach(medRow);
     if (rx.advice) $("advice").value = rx.advice;
+    if (rx.reminders?.length) fillReminders(rx.reminders);
     if (rx.suggestBp) $("checkBp").checked = true;
     if (rx.suggestSugar) $("checkSugar").checked = true;
     if (rx.patientName && !$("name").value) $("name").value = rx.patientName;
-    $("readStatus").textContent = `Found ${rx.medicines.length} medicine${rx.medicines.length === 1 ? "" : "s"}. Please check them.`;
+    const reminderNote = rx.reminders?.length
+      ? ` and ${rx.reminders.length} reminder${rx.reminders.length === 1 ? "" : "s"}`
+      : "";
+    $("readStatus").textContent = `Found ${rx.medicines.length} medicine${rx.medicines.length === 1 ? "" : "s"}${reminderNote}. Please check them.`;
   } catch (err) {
     $("readStatus").textContent = err.message;
   } finally {
@@ -116,6 +146,7 @@ $("form").addEventListener("submit", async (e) => {
       checkSugar: $("checkSugar").checked,
       advice: $("advice").value,
       medicines: readMeds(),
+      reminders: readReminders(),
     },
   };
   try {

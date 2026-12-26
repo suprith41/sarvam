@@ -791,6 +791,34 @@ body.app { background: #fff; }
   padding: 14px 18px;
 }
 .alert h3 { color: var(--warn); margin: 0 0 6px; }
+.reminder-banner { border-color: #c9d7ff; background: var(--soft); color: var(--blue-deep); }
+.reminder-banner h3 { color: var(--blue-deep); }
+.reminder {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.reminder:first-child { border-top: 0; padding-top: 0; }
+.reminder.soon b { color: var(--blue-deep); }
+.popup {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.popup-card {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.popup-card h2 { margin: 0; }
 .pill {
   display: inline-block;
   border-radius: 999px;

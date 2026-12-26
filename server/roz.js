@@ -1,5 +1,6 @@
 import { chat, chatJson, decide, extractDocument, speak, translate } from "./sarvam.js";
 import { languageName } from "./languages.js";
+import { normalizeReminders } from "./reminders.js";
 
 const END = "[END]";
 const MAX_ROZ_TURNS = 14;
@@ -219,10 +220,22 @@ const PRESCRIPTION_SCHEMA = {
       },
     },
     advice: { type: "string", description: "Instructions other than medicines, such as walking, diet, or checking sugar or BP" },
+    follow_ups: {
+      type: "array",
+      description: "Appointments, lab tests and review dates the patient must attend, such as a doctor visit or sugar test",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string", description: "What the patient must do, such as Doctor visit or Fasting sugar test" },
+          due_date: { type: "string", description: "Due date as YYYY-MM-DD when it can be known from the prescription" },
+          when: { type: "string", description: "When it is due, in the words on the prescription, such as 28 Dec 2026 or after 30 days" },
+        },
+      },
+    },
   },
 };
 
-const PRESCRIPTION_INSTRUCTIONS = `This is an Indian doctor's prescription, often handwritten. Doctors use shorthand: 1-0-1 means morning and night, 1-1-1 morning, afternoon and night, OD once a day, BD twice a day, TDS three times a day, HS at bedtime, AC before food, PC after food, SOS only when needed. Expand shorthand into plain words in "timing". Leave out tests and investigations from "medicines".`;
+const PRESCRIPTION_INSTRUCTIONS = `This is an Indian doctor's prescription, often handwritten. Doctors use shorthand: 1-0-1 means morning and night, 1-1-1 morning, afternoon and night, OD once a day, BD twice a day, TDS three times a day, HS at bedtime, AC before food, PC after food, SOS only when needed. Expand shorthand into plain words in "timing". Leave out tests and investigations from "medicines". Put doctor visits, sugar tests, lab tests and review dates in "follow_ups". Convert relative dates such as "after 30 days" into YYYY-MM-DD using the prescription date.`;
 
 // Document AI reads the prescription; the family confirms the routine before any call.
 export async function readPrescription(file) {
@@ -239,11 +252,14 @@ export async function readPrescription(file) {
       duration: m.duration || "",
     }));
   const advice = result.advice || "";
+  const prescriptionDate = result.date || "";
   return {
     medicines,
     advice,
+    reminders: normalizeReminders(result.follow_ups, { advice, prescriptionDate }),
     patientName: result.patient_name || "",
     doctorName: result.doctor_name || "",
+    prescriptionDate,
     suggestBp: /\bb\.?p\b|blood pressure|hypertension/i.test(advice),
     suggestSugar: /sugar|glucose|diabet|hba1c/i.test(advice),
     confidence: annotations,

@@ -63,7 +63,90 @@ async function render() {
   renderToday(isToday(last?.endedAt) ? last : null);
   renderSummary(last);
   renderAlert(isToday(last?.endedAt) ? last : null);
+  renderReminders(p);
   renderHistory(p.calls);
+}
+
+function localToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function parseDue(dueDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dueDate || "");
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function daysUntil(dueDate) {
+  const due = parseDue(dueDate);
+  if (!due) return null;
+  return Math.round((due - localToday()) / 86_400_000);
+}
+
+function dueLabel(days) {
+  if (days === 0) return "today";
+  if (days === 1) return "tomorrow";
+  if (days > 1) return `in ${days} days`;
+  if (days === -1) return "yesterday";
+  return `${Math.abs(days)} days ago`;
+}
+
+function formatDue(dueDate) {
+  const due = parseDue(dueDate);
+  return due ? due.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) : dueDate;
+}
+
+function reminderList(parent) {
+  return (parent.routine?.reminders ?? [])
+    .map((item) => ({ ...item, days: daysUntil(item.dueDate) }))
+    .filter((item) => item.days !== null)
+    .sort((a, b) => a.days - b.days);
+}
+
+function isClose(item) {
+  return item.days <= 3 && item.days >= -7;
+}
+
+function popupKey(parent) {
+  const today = localToday();
+  const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return `roz-reminders:${parent.id}:${stamp}`;
+}
+
+function renderReminders(parent) {
+  const items = reminderList(parent);
+  const close = items.filter(isClose);
+
+  if (!items.length) {
+    $("reminders").innerHTML = `<p class="muted">No appointments yet. Add a doctor visit or sugar test when you set up the routine.</p>`;
+  } else {
+    $("reminders").innerHTML = items.map((item) => {
+      const soon = isClose(item) ? " soon" : "";
+      return `<div class="reminder${soon}"><b>${esc(item.title)}</b><span>${esc(formatDue(item.dueDate))} · ${esc(dueLabel(item.days))}</span></div>`;
+    }).join("");
+  }
+
+  if (!close.length) {
+    $("reminderBanner").classList.add("hidden");
+    $("reminderPopup").classList.add("hidden");
+    return;
+  }
+
+  const lines = close.map((item) => `${esc(item.title)} is ${esc(dueLabel(item.days))} (${esc(formatDue(item.dueDate))})`).join("<br>");
+  $("reminderBanner").innerHTML = `<h3>Reminder for ${esc(parent.addressAs)}</h3>${lines}`;
+  $("reminderBanner").classList.remove("hidden");
+
+  if (sessionStorage.getItem(popupKey(parent))) {
+    $("reminderPopup").classList.add("hidden");
+    return;
+  }
+
+  $("reminderPopupTitle").textContent = `Coming up for ${parent.addressAs}`;
+  $("reminderPopupBody").innerHTML = close.map((item) => `
+    <p><b>${esc(item.title)}</b><br><span class="muted">${esc(formatDue(item.dueDate))} · ${esc(dueLabel(item.days))}</span></p>
+  `).join("");
+  $("reminderPopup").classList.remove("hidden");
 }
 
 function check(state, label) {
@@ -138,6 +221,11 @@ function renderHistory(calls) {
 $("copyLink").addEventListener("click", async () => {
   await navigator.clipboard.writeText(callUrl());
   toast("Call link copied");
+});
+
+$("reminderPopupClose").addEventListener("click", () => {
+  if (current) sessionStorage.setItem(popupKey(current), "1");
+  $("reminderPopup").classList.add("hidden");
 });
 
 window.addEventListener("focus", () => current && select(current.id));

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Roz demo prescription</title>
+  <style>
+    @page { size: 1240px 1754px; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f6f1e6; }
+    .sheet {
+      width: 1240px;
+      height: 1754px;
+      margin: 0;
+      background: #f6f1e6;
+      border: 10px solid #1d3f73;
+      padding: 36px 48px 40px;
+      color: #1b2430;
+      font-family: "Times New Roman", Times, serif;
+      position: relative;
+    }
+    .banner {
+      background: #1d3f73;
+      color: #fff;
+      text-align: center;
+      padding: 28px 20px 22px;
+      margin: -36px -48px 28px;
+    }
+    .banner h1 {
+      margin: 0;
+      font-size: 46px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .banner .sub { margin-top: 8px; font-size: 22px; color: #d7e3f5; }
+    .banner .demo {
+      margin-top: 10px;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      color: #f0d48a;
+      font-family: Arial, sans-serif;
+    }
+    .doc { font-size: 26px; font-weight: 700; }
+    .meta { font-size: 20px; margin-top: 4px; }
+    hr { border: 0; border-top: 2px solid #1d3f73; margin: 18px 0; }
+    .info { width: 100%; border-collapse: collapse; font-size: 24px; }
+    .info td { padding: 6px 0; vertical-align: top; }
+    .info .k { width: 180px; font-weight: 700; color: #1d3f73; }
+    h2.rx { font-size: 42px; margin: 22px 0 12px; color: #1d3f73; }
+    table.rx { width: 100%; border-collapse: collapse; font-size: 22px; }
+    table.rx th {
+      text-align: left;
+      background: #d9e4f5;
+      color: #1d3f73;
+      padding: 12px 14px;
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+    }
+    table.rx td { padding: 12px 14px; }
+    table.rx tr:nth-child(even) td { background: #efe8d8; }
+    h2.section { font-size: 28px; margin: 26px 0 10px; color: #1d3f73; }
+    ul { margin: 0; padding-left: 28px; font-size: 24px; line-height: 1.55; }
+    .note { margin-top: 22px; font-size: 18px; color: #4a5562; font-family: Arial, sans-serif; }
+    .sign {
+      position: absolute;
+      right: 70px;
+      bottom: 110px;
+      text-align: center;
+      font-size: 28px;
+      font-style: italic;
+    }
+    .sign span {
+      display: block;
+      margin-top: 8px;
+      border-top: 1px solid #1b2430;
+      font-style: normal;
+      font-size: 16px;
+      font-family: Arial, sans-serif;
+      padding-top: 4px;
+    }
+    .foot {
+      position: absolute;
+      left: 48px;
+      right: 48px;
+      bottom: 36px;
+      text-align: center;
+      font-size: 16px;
+      color: #6b7280;
+      font-family: Arial, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="banner">
+      <h1>SRI LAKSHMI CLINIC</h1>
+      <div class="sub">General Medicine · Bengaluru</div>
+      <div class="demo">DEMO PRESCRIPTION · FOR ROZ APP TESTING ONLY · NOT FOR MEDICAL USE</div>
+    </div>
+
+    <div class="doc">Dr. Ananya Rao, MBBS, MD</div>
+    <div class="meta">Reg. No. DEMO-0000 &nbsp;&nbsp; Phone: 080-0000-0000</div>
+    <hr>
+
+    <table class="info">
+      <tr><td class="k">Patient:</td><td>Lakshmi</td></tr>
+      <tr><td class="k">Age / Sex:</td><td>68 years / Female</td></tr>
+      <tr><td class="k">Date:</td><td>26 Dec 2026</td></tr>
+      <tr><td class="k">Diagnosis:</td><td>Type 2 diabetes, hypertension</td></tr>
+    </table>
+
+    <h2 class="rx">Rx</h2>
+    <table class="rx">
+      <thead>
+        <tr><th>Medicine</th><th>Dose</th><th>Timing</th><th>Days</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Metformin 500 mg</td><td>1 tablet</td><td>1-0-1 PC</td><td>30</td></tr>
+        <tr><td>2. Amlodipine 5 mg</td><td>1 tablet</td><td>1-0-0 OD</td><td>30</td></tr>
+        <tr><td>3. Telmisartan 40 mg</td><td>1 tablet</td><td>0-0-1 HS</td><td>30</td></tr>
+        <tr><td>4. Ecosprin 75 mg</td><td>1 tablet</td><td>0-1-0 PC</td><td>30</td></tr>
+        <tr><td>5. Vitamin D3 60,000 IU</td><td>1 capsule</td><td>Once a week</td><td>8 wks</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section">Advice</h2>
+    <ul>
+      <li>Walk 30 minutes daily.</li>
+      <li>Check blood pressure every morning.</li>
+      <li>Check fasting blood sugar before breakfast.</li>
+      <li>Low salt, low sugar diet. Review after 30 days.</li>
+    </ul>
+
+    <h2 class="section">Follow-up reminders</h2>
+    <ul>
+      <li>Fasting sugar test on 28 Dec 2026, before breakfast.</li>
+      <li>Meet the doctor on 29 Dec 2026 for review.</li>
+    </ul>
+
+    <p class="note">Shorthand used: 1-0-1 = morning and night, OD = once a day,<br>HS = at bedtime, PC = after food.</p>
+
+    <div class="sign">
+      Dr. Ananya Rao
+      <span>Signature</span>
+    </div>
+    <div class="foot">This is a fictional demo sheet for testing Roz. It is not a real prescription.</div>
+  </div>
+</body>
+</html>

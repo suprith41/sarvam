@@ -7,6 +7,7 @@ import { client, MODELS, transcribe } from "./sarvam.js";
 import { LANGUAGES, isLanguage } from "./languages.js";
 import * as store from "./store.js";
 import { finishCall, nextRozTurn, readPrescription } from "./roz.js";
+import { normalizeReminders } from "./reminders.js";
 
 const app = express();
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
@@ -49,6 +50,7 @@ function cleanParent(body) {
         .slice(0, 15)
         .map((m) => ({ name: text(m?.name), dose: text(m?.dose), timing: text(m?.timing) }))
         .filter((m) => m.name),
+      reminders: normalizeReminders(body.routine?.reminders),
     },
   };
   if (!parent.name) errors.push("Name is required.");

@@ -9,7 +9,7 @@ Built for the **Sarvam Year-End Hackathon 2026**, track **Resolution 06: Call Fa
 ## How it works
 
 1. **Photo of the prescription.** Sarvam Document AI reads the medicines, doses and timings, including doctors' shorthand such as `1-0-1` or `BD`.
-2. **Confirm the routine.** The family checks the list and picks what Roz should ask about: a walk, each medicine, BP, sugar.
+2. **Confirm the routine.** The family checks the list and picks what Roz should ask about: a walk, each medicine, BP, sugar. Doctor visits and sugar tests on the prescription become reminders, and the family dashboard pops up when a date is close.
 3. **Daily call in their language.** The parent opens the call link and answers. Roz speaks with Bulbul, listens with Saaras and talks with Sarvam 105B, one short question at a time.
 4. **Family gets a voice summary.** Sarvam 105B writes the report, Sarvam Prism decides whether the family should call back today, Mayura translates the parent's answers, and Bulbul reads the summary aloud.
 
@@ -23,7 +23,7 @@ Roz never gives medical advice or changes a dose. If the parent mentions chest p
 | Bulbul (text to speech) | `server/sarvam.js` → `speak` | Roz's voice on the call, and the family's voice summary |
 | Sarvam 105B (Token Factory) | `server/roz.js` → `nextRozTurn`, `buildReport` | Runs the conversation and writes the report |
 | Sarvam Prism (Decisions API) | `server/roz.js` → `assess` | Calibrated yes/no on "call them back today", wellbeing score, medicine adherence |
-| Document AI (Extract) | `server/roz.js` → `readPrescription` | Turns a prescription photo into the routine |
+| Document AI (Extract) | `server/roz.js` → `readPrescription` | Turns a prescription photo into the routine, including follow-up dates |
 | Mayura (translate) | `server/roz.js` → `translateParentTurns` | Shows the parent's words in the family's language |
 
 ## Languages
@@ -71,6 +71,7 @@ Data is stored in `data/db.json`. On Vercel the app uses `/tmp/roz-data`. On oth
 ```
 server/index.js      Express routes: parents, prescription upload, call turns
 server/roz.js        Call script, after-call report, Prism decisions, prescription schema
+server/reminders.js  Follow-up dates from the prescription, such as a doctor visit or sugar test
 server/sarvam.js     Thin wrapper around the official sarvamai SDK
 server/store.js      JSON file storage
 public/              Family dashboard, setup page and the parent's call screen

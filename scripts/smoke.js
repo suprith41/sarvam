@@ -53,7 +53,7 @@ if (rxPath) {
     const ext = path.extname(rxPath).toLowerCase();
     const mimetype = ext === ".pdf" ? "application/pdf" : ext === ".png" ? "image/png" : "image/jpeg";
     const rx = await readPrescription({ buffer, mimetype, originalname: path.basename(rxPath) });
-    return JSON.stringify(rx.medicines);
+    return JSON.stringify({ medicines: rx.medicines, reminders: rx.reminders });
   });
 } else {
   console.log("- Document AI skipped. Pass a prescription photo: npm run smoke -- rx.jpg");

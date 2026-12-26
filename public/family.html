@@ -51,6 +51,7 @@
 
     <main id="dash" class="hidden stack">
       <div id="alert" class="alert hidden"></div>
+      <div id="reminderBanner" class="alert reminder-banner hidden"></div>
       <h2 id="todayWith"></h2>
 
       <div class="grid">
@@ -83,10 +84,22 @@
       </div>
 
       <div class="card">
+        <h2>Appointments and tests</h2>
+        <div id="reminders"></div>
+      </div>
+
+      <div class="card">
         <h2>Past calls</h2>
         <div id="history"></div>
       </div>
     </main>
+  </div>
+  <div id="reminderPopup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="reminderPopupTitle">
+    <div class="popup-card stack">
+      <h2 id="reminderPopupTitle">Coming up</h2>
+      <div id="reminderPopupBody"></div>
+      <button id="reminderPopupClose" class="btn" type="button">Got it</button>
+    </div>
   </div>
   <script type="module" src="/dashboard.js"></script>
 </body>
