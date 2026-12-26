@@ -285,25 +285,21 @@ button, input, select, textarea { font: inherit; }
   letter-spacing: -0.05em;
   text-transform: lowercase;
   color: #000;
-  -webkit-text-stroke: 2px #fff;
+  -webkit-text-stroke: 1px #fff;
 }
 .wordmark-sub {
   margin-top: 3px;
   font: 500 17px/1 var(--display);
   letter-spacing: -0.03em;
   color: #000;
-  -webkit-text-stroke: 1px #fff;
 }
 .site-header.stuck .wordmark,
-.site-header.stuck .wordmark-sub {
-  color: #fff;
-  -webkit-text-stroke-color: #161618;
-}
+.site-header.stuck .wordmark-sub { color: #fff; }
+.site-header.stuck .wordmark { -webkit-text-stroke-color: #161618; }
 .brand strong {
   display: block;
   font: 500 18px/1 var(--display);
   letter-spacing: -0.03em;
-  -webkit-text-stroke: 1px #fff;
 }
 .brand small {
   display: block;
@@ -428,7 +424,7 @@ section[id] { scroll-margin-top: 120px; }
   font: 300 clamp(42px, 7.2vw, 110px)/1.09 var(--display);
   letter-spacing: -0.06em;
   overflow: visible;
-  -webkit-text-stroke: 4px #fff;
+  -webkit-text-stroke: 3px #fff;
 }
 .hero h1 em {
   display: block;
@@ -531,7 +527,6 @@ section[id] { scroll-margin-top: 120px; }
   animation: lang-scroll 32s linear infinite;
   font: 400 22px/1 var(--display);
   color: #222;
-  -webkit-text-stroke: 1px #fff;
 }
 .lang-group {
   display: flex;
@@ -567,7 +562,7 @@ section[id] { scroll-margin-top: 120px; }
   margin: 0 0 28px;
   font: 300 clamp(32px, 4vw, 52px)/1.15 var(--display);
   letter-spacing: -0.04em;
-  -webkit-text-stroke: 2px #000;
+  -webkit-text-stroke: 1px #000;
 }
 .how-copy h2 em {
   font-family: var(--italic);
@@ -601,7 +596,7 @@ section[id] { scroll-margin-top: 120px; }
   margin: 0 0 10px;
   font: 500 clamp(26px, 3vw, 36px)/1.15 var(--display);
   letter-spacing: -0.03em;
-  -webkit-text-stroke: 2px #0a4dff;
+  -webkit-text-stroke: 1px #0a4dff;
 }
 .how-card:nth-child(2) h3 { -webkit-text-stroke-color: #0a2a78; }
 .how-card:nth-child(3) h3 { -webkit-text-stroke-color: #12083a; }
@@ -618,7 +613,7 @@ section[id] { scroll-margin-top: 120px; }
   margin: 0;
   font: 300 clamp(36px, 5vw, 64px)/1.1 var(--display);
   letter-spacing: -0.05em;
-  -webkit-text-stroke: 2px #fff;
+  -webkit-text-stroke: 1px #fff;
 }
 .formula h2 em {
   font-family: var(--italic);
@@ -663,7 +658,6 @@ section[id] { scroll-margin-top: 120px; }
   font: 500 42px/1 var(--display);
   letter-spacing: -0.04em;
   margin-bottom: 10px;
-  -webkit-text-stroke: 1px #f7f7f7;
 }
 .formula-card strong { display: block; font-weight: 500; margin-bottom: 8px; }
 .formula-card p { margin: 0; color: var(--text); font-size: 14px; }
@@ -696,7 +690,7 @@ section[id] { scroll-margin-top: 120px; }
   margin: 0 0 12px;
   font: 300 clamp(36px, 5vw, 64px)/1.1 var(--display);
   letter-spacing: -0.05em;
-  -webkit-text-stroke: 2px #fff;
+  -webkit-text-stroke: 1px #fff;
 }
 .faq .lead { color: var(--text); max-width: 560px; margin-bottom: 36px; }
 .faq details {
@@ -708,7 +702,6 @@ section[id] { scroll-margin-top: 120px; }
   cursor: pointer;
   font: 400 20px/1.4 var(--display);
   list-style: none;
-  -webkit-text-stroke: 0.5px #fff;
 }
 .faq summary::-webkit-details-marker { display: none; }
 .faq details p { color: var(--text); margin: 12px 0 0; }
@@ -748,7 +741,7 @@ section[id] { scroll-margin-top: 120px; }
   margin: 0;
   font: 300 clamp(40px, 5.6vw, 80px)/1.05 var(--display);
   letter-spacing: -0.04em;
-  -webkit-text-stroke: 2px #000;
+  -webkit-text-stroke: 1px #000;
 }
 .footer-split h2:first-child { text-align: right; padding-right: 12px; }
 .footer-split h2:last-child { text-align: left; padding-left: 12px; }
@@ -828,12 +821,11 @@ body.app { background: #fff; }
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #000;
-  -webkit-text-stroke: 1px #fff;
 }
 .app-main h1 {
   font-size: 42px;
   margin: 0;
-  -webkit-text-stroke-width: 2px;
+  -webkit-text-stroke: 1px #fff;
 }
 .app-main h2 { font-size: 28px; margin: 0 0 8px; }
 .page-kicker { color: var(--muted); margin: 6px 0 28px; }
@@ -985,7 +977,6 @@ body.call { background: #f4f7ff; min-height: 100vh; }
 .phone .who {
   font: 500 2.4rem/1 var(--display);
   letter-spacing: -0.04em;
-  -webkit-text-stroke: 1px #f4f7ff;
 }
 .ring {
   width: 190px; height: 190px; border-radius: 50%;
@@ -1055,12 +1046,10 @@ body.call { background: #f4f7ff; min-height: 100vh; }
   .formula-orb { display: none; }
   .formula-head { min-height: 0; }
   .hero { padding: 48px 20px 140px; }
-  .hero h1 { -webkit-text-stroke-width: 2px; }
-  .wordmark, .wordmark-sub, .lang-row, .formula h2, .formula-card b, .faq h2, .app-main h1, .app-main h2, .app-main h3, .phone .who {
+  .hero h1 { -webkit-text-stroke-width: 1px; }
+  .wordmark, .formula h2, .faq h2, .app-main h1, .how-copy h2, .how-card h3, .footer-split h2 {
     -webkit-text-stroke-width: 1px;
   }
-  .faq summary { -webkit-text-stroke-width: 0.5px; }
-  .how-copy h2, .how-card h3, .footer-split h2 { -webkit-text-stroke-width: 1px; }
   .hero-lines { right: -28%; top: 8%; height: 78%; opacity: 0.7; }
   .hero-lines-left { right: auto; left: -28%; }
   .hero-stats { margin-top: 40px; }
