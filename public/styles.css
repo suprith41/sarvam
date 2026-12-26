@@ -110,6 +110,15 @@
   --shadow: 0 12px 32px 0 rgba(0, 68, 191, 0.4);
 }
 
+@property --card-light-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes card-light-spin {
+  to { --card-light-angle: 360deg; }
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -412,6 +421,9 @@ section[id] { scroll-margin-top: 120px; }
   .icon-3d { transition: none; }
   .formula-card:hover .icon-3d,
   .how-card:hover .icon-3d { transform: none; }
+  .how-copy::before,
+  .how-card::before,
+  .formula-card::before { animation: none; }
 }
 @media (min-width: 981px) and (max-width: 1379px) {
   .hero-lines { right: -10%; }
@@ -554,9 +566,13 @@ section[id] { scroll-margin-top: 120px; }
   align-items: stretch;
 }
 .how-copy {
-  border: 1px solid rgba(255,255,255,0.12);
+  position: relative;
+  isolation: isolate;
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 24px;
   padding: 48px 40px;
+  box-shadow: 0 0 32px rgba(0, 33, 255, 0.12);
 }
 .how-copy h2 {
   margin: 0 0 28px;
@@ -584,6 +600,7 @@ section[id] { scroll-margin-top: 120px; }
   min-height: 210px;
   overflow: visible;
   position: relative;
+  isolation: isolate;
 }
 .how-card .icon-float {
   margin-right: -38px;
@@ -637,12 +654,53 @@ section[id] { scroll-margin-top: 120px; }
 }
 .formula-card {
   position: relative;
+  isolation: isolate;
   overflow: visible;
   background: var(--card);
   border-radius: 24px;
   padding: 132px 24px 32px;
   min-height: 300px;
 }
+.how-copy::before,
+.how-card::before,
+.formula-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background:
+    linear-gradient(var(--card-light-angle), #5491ff 24%, rgba(0, 33, 255, 0) 74%),
+    linear-gradient(var(--card-light-angle), rgba(255,255,255,0.42) 14%, rgba(255,255,255,0) 50%);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: card-light-spin 5s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+.how-copy > *,
+.how-card > *,
+.formula-card > * {
+  position: relative;
+  z-index: 3;
+}
+.how-card::before {
+  padding: 2px;
+  background:
+    linear-gradient(var(--card-light-angle), #fff 18%, rgba(255,255,255,0) 62%),
+    linear-gradient(var(--card-light-angle), #9ec0ff 28%, rgba(84,145,255,0) 76%);
+}
+.how-card:nth-child(2)::before { animation-delay: -1.6s; }
+.how-card:nth-child(3)::before { animation-delay: -3.2s; }
+.formula-card:nth-child(2)::before { animation-delay: -1.25s; }
+.formula-card:nth-child(3)::before { animation-delay: -2.5s; }
+.formula-card:nth-child(4)::before { animation-delay: -3.75s; }
 .formula-card .icon-float {
   position: absolute;
   top: -34px;
