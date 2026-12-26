@@ -170,11 +170,22 @@ app.get("/family", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "family.html
 app.get("/video", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "video.html")));
 app.use(express.static(PUBLIC_DIR));
 
+function errorDetail(err) {
+  const detail = err.body?.error?.message || err.body?.message || err.message || "";
+  const cause = err.cause?.cause?.code || err.cause?.code || err.cause?.message || err.cause?.cause?.message;
+  if (/fetch failed/i.test(detail)) {
+    return cause
+      ? `Could not reach Sarvam (${cause}). Check the server internet connection and try again.`
+      : "Could not reach Sarvam. Check the server internet connection and try again.";
+  }
+  return detail || "Something went wrong.";
+}
+
 app.use((err, req, res, next) => {
   const status = err.statusCode || err.status || 500;
-  const detail = err.body?.error?.message || err.body?.message || err.message;
-  console.error(`[${req.method} ${req.path}]`, status, detail);
-  res.status(status >= 400 && status < 600 ? status : 500).json({ error: detail || "Something went wrong." });
+  const detail = errorDetail(err);
+  console.error(`[${req.method} ${req.path}]`, status, detail, err.cause || "");
+  res.status(status >= 400 && status < 600 ? status : 500).json({ error: detail });
 });
 
 const port = Number(process.env.PORT) || 3000;

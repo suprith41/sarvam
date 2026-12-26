@@ -41,6 +41,7 @@
   <div class="wrap app-main">
     <h1 id="heading">Set up a daily call</h1>
     <p class="page-kicker">Add the parent, confirm the routine, then share the call link.</p>
+    <p id="notice" class="alert hidden"></p>
 
     <form id="form" class="stack">
       <div class="card stack">
@@ -48,10 +49,34 @@
         <div class="grid">
           <div><label for="name">Their name</label><input id="name" required placeholder="Lakshmi"></div>
           <div><label for="addressAs">Roz calls them</label><input id="addressAs" placeholder="Amma"></div>
-          <div><label for="language">Language Roz speaks</label><select id="language" required></select></div>
+          <div><label for="language">Language Roz speaks</label><select id="language" required>
+            <option value="hi-IN">Hindi · हिन्दी</option>
+            <option value="kn-IN">Kannada · ಕನ್ನಡ</option>
+            <option value="ta-IN">Tamil · தமிழ்</option>
+            <option value="te-IN" selected>Telugu · తెలుగు</option>
+            <option value="ml-IN">Malayalam · മലയാളം</option>
+            <option value="mr-IN">Marathi · मराठी</option>
+            <option value="bn-IN">Bengali · বাংলা</option>
+            <option value="gu-IN">Gujarati · ગુજરાતી</option>
+            <option value="pa-IN">Punjabi · ਪੰਜਾਬੀ</option>
+            <option value="od-IN">Odia · ଓଡ଼ିଆ</option>
+            <option value="en-IN">English</option>
+          </select></div>
           <div><label for="callTime">Daily call time</label><input id="callTime" type="time" value="19:00"></div>
           <div><label for="familyName">Your name</label><input id="familyName" placeholder="Suprith"></div>
-          <div><label for="familyLanguage">Your summary language</label><select id="familyLanguage"></select></div>
+          <div><label for="familyLanguage">Your summary language</label><select id="familyLanguage">
+            <option value="hi-IN">Hindi · हिन्दी</option>
+            <option value="kn-IN">Kannada · ಕನ್ನಡ</option>
+            <option value="ta-IN">Tamil · தமிழ்</option>
+            <option value="te-IN">Telugu · తెలుగు</option>
+            <option value="ml-IN">Malayalam · മലയാളം</option>
+            <option value="mr-IN">Marathi · मराठी</option>
+            <option value="bn-IN">Bengali · বাংলা</option>
+            <option value="gu-IN">Gujarati · ગુજરાતી</option>
+            <option value="pa-IN">Punjabi · ਪੰਜਾਬੀ</option>
+            <option value="od-IN">Odia · ଓଡ଼ିଆ</option>
+            <option value="en-IN" selected>English</option>
+          </select></div>
         </div>
       </div>
 

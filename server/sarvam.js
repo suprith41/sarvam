@@ -90,12 +90,12 @@ const DOC_AI_DONE = new Set(["completed", "partially_completed", "failed", "reje
 export async function extractDocument(buffer, mimeType, filename, { schema, instructions, language = "en-IN" }) {
   const c = requireClient();
   const job = await c.docAi.extract({
-    file: [{ data: buffer, filename, contentType: mimeType }],
+    file: [{ data: buffer, filename, contentType: mimeType || "application/octet-stream" }],
     schema: JSON.stringify(schema),
     instructions,
     language,
     auto_orient: true,
-  });
+  }, { timeoutInSeconds: 120 });
 
   const deadline = Date.now() + 150_000;
   let status = job;

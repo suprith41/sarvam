@@ -24,18 +24,33 @@ function readMeds() {
     .filter((m) => m.name);
 }
 
-async function init() {
-  const langs = await languages();
+function fillLanguages(langs) {
   const options = langs.map((l) => `<option value="${l.code}">${esc(l.name)}${l.native !== l.name ? ` · ${esc(l.native)}` : ""}</option>`).join("");
   $("language").innerHTML = options;
   $("familyLanguage").innerHTML = options;
   $("language").value = "te-IN";
   $("familyLanguage").value = "en-IN";
+}
 
-  if (!editId) {
-    medRow();
-    return;
+function showNotice(message) {
+  $("notice").textContent = message;
+  $("notice").classList.remove("hidden");
+}
+
+async function init() {
+  medRow();
+  fillLanguages(await languages());
+
+  try {
+    const health = await api("/api/health");
+    if (!health.sarvamConfigured) {
+      showNotice("Sarvam API key missing. Add SARVAM_API_KEY to .env and restart the server. Prescription reading needs it.");
+    }
+  } catch (err) {
+    showNotice(err.message);
   }
+
+  if (!editId) return;
   const p = await api(`/api/parents/${editId}`);
   $("heading").textContent = `edit ${p.addressAs}'s routine`;
   $("name").value = p.name;
@@ -48,6 +63,7 @@ async function init() {
   $("checkBp").checked = p.routine.checkBp;
   $("checkSugar").checked = p.routine.checkSugar;
   $("advice").value = p.routine.advice;
+  $("meds").innerHTML = "";
   p.routine.medicines.forEach(medRow);
   if (!p.routine.medicines.length) medRow();
   $("remove").classList.remove("hidden");
@@ -119,4 +135,7 @@ $("remove").addEventListener("click", async () => {
   location.href = "/family";
 });
 
-init();
+init().catch((err) => {
+  showNotice(err.message);
+  if (!$("meds").children.length) medRow();
+});

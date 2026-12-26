@@ -1,11 +1,30 @@
 const CODE_KEY = "roz-access-code";
 
+export const FALLBACK_LANGUAGES = [
+  { code: "hi-IN", name: "Hindi", native: "हिन्दी" },
+  { code: "kn-IN", name: "Kannada", native: "ಕನ್ನಡ" },
+  { code: "ta-IN", name: "Tamil", native: "தமிழ்" },
+  { code: "te-IN", name: "Telugu", native: "తెలుగు" },
+  { code: "ml-IN", name: "Malayalam", native: "മലയാളം" },
+  { code: "mr-IN", name: "Marathi", native: "मराठी" },
+  { code: "bn-IN", name: "Bengali", native: "বাংলা" },
+  { code: "gu-IN", name: "Gujarati", native: "ગુજરાતી" },
+  { code: "pa-IN", name: "Punjabi", native: "ਪੰਜਾਬੀ" },
+  { code: "od-IN", name: "Odia", native: "ଓଡ଼ିଆ" },
+  { code: "en-IN", name: "English", native: "English" },
+];
+
 export async function api(path, { method = "GET", body, form } = {}) {
   const headers = {};
   const code = localStorage.getItem(CODE_KEY);
   if (code) headers["x-roz-code"] = code;
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(path, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) });
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: form ?? (body !== undefined ? JSON.stringify(body) : undefined) });
+  } catch {
+    throw new Error("Could not reach the Roz server. Open the app from the Node server and try again.");
+  }
 
   if (res.status === 401) {
     const entered = prompt("Enter your family access code");
@@ -16,13 +35,19 @@ export async function api(path, { method = "GET", body, form } = {}) {
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    if (data.error) throw new Error(data.error);
+    if (res.status === 404) throw new Error("Roz server API is not available on this host. Start the Node server and open that address.");
+    throw new Error(`Request failed (${res.status})`);
+  }
   return data;
 }
 
 let languagesPromise;
 export function languages() {
-  languagesPromise ??= api("/api/languages");
+  languagesPromise ??= api("/api/languages")
+    .then((data) => (Array.isArray(data) && data.length ? data : FALLBACK_LANGUAGES))
+    .catch(() => FALLBACK_LANGUAGES);
   return languagesPromise;
 }
 

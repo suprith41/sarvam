@@ -4,6 +4,7 @@
     { "source": "/video", "destination": "/video.html" },
     { "source": "/family", "destination": "/family.html" },
     { "source": "/setup", "destination": "/setup.html" },
-    { "source": "/call/:parentId", "destination": "/call.html" }
+    { "source": "/call/:parentId", "destination": "/call.html" },
+    { "source": "/api/languages", "destination": "/languages.json" }
   ]
 }
