@@ -734,6 +734,20 @@ body.app { background: #fff; }
 .app-main h2 { font-size: 28px; margin: 0 0 8px; }
 .page-kicker { color: var(--muted); margin: 6px 0 28px; }
 
+.video-page { max-width: 1080px; }
+.video-frame {
+  overflow: hidden;
+  border-radius: 24px;
+  background: #111;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #111;
+}
+
 .card {
   border: 1px solid var(--line);
   border-radius: 20px;

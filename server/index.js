@@ -164,10 +164,11 @@ app.post("/api/calls/:callId/end", wrap(async (req, res) => {
 }));
 
 app.use("/audio", express.static(store.AUDIO_DIR));
-app.use(express.static(PUBLIC_DIR));
 app.get("/call/:parentId", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "call.html")));
 app.get("/setup", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "setup.html")));
 app.get("/family", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "family.html")));
+app.get("/video", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "video.html")));
+app.use(express.static(PUBLIC_DIR));
 
 app.use((err, req, res, next) => {
   const status = err.statusCode || err.status || 500;
