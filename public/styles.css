@@ -211,7 +211,7 @@ button, input, select, textarea { font: inherit; }
   top: 0;
   z-index: 30;
   padding: 18px 40px 8px;
-  transition: padding 0.35s ease, top 0.35s ease;
+  transition: padding 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .nav-pill {
   position: relative;
@@ -228,7 +228,7 @@ button, input, select, textarea { font: inherit; }
   background: transparent;
   border: 1px solid transparent;
   box-shadow: none;
-  transition: max-width 0.4s ease, background 0.3s, box-shadow 0.3s, color 0.25s, padding 0.35s, border-color 0.3s, min-height 0.3s;
+  transition: max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease, box-shadow 0.45s ease, color 0.4s ease, padding 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease, min-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .nav-pill::before {
   content: "";
@@ -240,7 +240,7 @@ button, input, select, textarea { font: inherit; }
   pointer-events: none;
   z-index: 0;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.45s ease;
 }
 .nav-pill > * {
   position: relative;
@@ -367,7 +367,7 @@ button, input, select, textarea { font: inherit; }
   text-decoration: none;
   cursor: pointer;
 }
-.btn svg { transition: transform 0.3s; }
+.btn svg { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .btn:hover { filter: brightness(1.06); }
 .btn:hover svg { transform: rotate(45deg); }
 .btn.glow { box-shadow: var(--shadow); }
@@ -410,7 +410,7 @@ section[id] { scroll-margin-top: 120px; }
 .hero-lines .runner {
   fill: none;
   stroke-width: 2.1;
-  stroke-linecap: butt;
+  stroke-linecap: round;
   opacity: 0;
 }
 .hero-lines .blue { stroke: #5491ff; }
@@ -423,7 +423,10 @@ section[id] { scroll-margin-top: 120px; }
   .how-card:hover .icon-3d { transform: none; }
   .how-copy::before,
   .how-card::before,
-  .formula-card::before { animation: none; }
+  .formula-card::before,
+  .how-copy::after,
+  .how-card::after,
+  .formula-card::after { animation: none; }
 }
 @media (min-width: 981px) and (max-width: 1379px) {
   .hero-lines { right: -10%; }
@@ -663,15 +666,26 @@ section[id] { scroll-margin-top: 120px; }
 }
 .how-copy::before,
 .how-card::before,
-.formula-card::before {
+.formula-card::before,
+.how-copy::after,
+.how-card::after,
+.formula-card::after {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1.5px;
-  background:
-    linear-gradient(var(--card-light-angle), #5491ff 24%, rgba(0, 33, 255, 0) 74%),
-    linear-gradient(var(--card-light-angle), rgba(255,255,255,0.42) 14%, rgba(255,255,255,0) 50%);
+  background: conic-gradient(
+    from var(--card-light-angle),
+    transparent 0deg,
+    transparent 236deg,
+    rgba(84, 145, 255, 0.08) 278deg,
+    rgba(84, 145, 255, 0.55) 318deg,
+    #9ec0ff 342deg,
+    #fff 352deg,
+    #5491ff 358deg,
+    transparent 360deg
+  );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -680,9 +694,18 @@ section[id] { scroll-margin-top: 120px; }
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  animation: card-light-spin 5s linear infinite;
+  animation: card-light-spin 9s linear infinite;
   pointer-events: none;
   z-index: 2;
+}
+.how-copy::after,
+.how-card::after,
+.formula-card::after {
+  inset: -4px;
+  padding: 4px;
+  filter: blur(7px);
+  opacity: 0.72;
+  z-index: 1;
 }
 .how-copy > *,
 .how-card > *,
@@ -690,17 +713,31 @@ section[id] { scroll-margin-top: 120px; }
   position: relative;
   z-index: 3;
 }
-.how-card::before {
+.how-card::before,
+.how-card::after {
   padding: 2px;
-  background:
-    linear-gradient(var(--card-light-angle), #fff 18%, rgba(255,255,255,0) 62%),
-    linear-gradient(var(--card-light-angle), #9ec0ff 28%, rgba(84,145,255,0) 76%);
+  background: conic-gradient(
+    from var(--card-light-angle),
+    transparent 0deg,
+    transparent 236deg,
+    rgba(255, 255, 255, 0.08) 278deg,
+    rgba(186, 214, 255, 0.7) 322deg,
+    #fff 346deg,
+    #d7e6ff 356deg,
+    transparent 360deg
+  );
 }
-.how-card:nth-child(2)::before { animation-delay: -1.6s; }
-.how-card:nth-child(3)::before { animation-delay: -3.2s; }
-.formula-card:nth-child(2)::before { animation-delay: -1.25s; }
-.formula-card:nth-child(3)::before { animation-delay: -2.5s; }
-.formula-card:nth-child(4)::before { animation-delay: -3.75s; }
+.how-card::after { padding: 5px; }
+.how-card:nth-child(2)::before,
+.how-card:nth-child(2)::after { animation-delay: -3s; }
+.how-card:nth-child(3)::before,
+.how-card:nth-child(3)::after { animation-delay: -6s; }
+.formula-card:nth-child(2)::before,
+.formula-card:nth-child(2)::after { animation-delay: -2.25s; }
+.formula-card:nth-child(3)::before,
+.formula-card:nth-child(3)::after { animation-delay: -4.5s; }
+.formula-card:nth-child(4)::before,
+.formula-card:nth-child(4)::after { animation-delay: -6.75s; }
 .formula-card .icon-float {
   position: absolute;
   top: -34px;
@@ -731,8 +768,8 @@ section[id] { scroll-margin-top: 120px; }
   filter: drop-shadow(0 16px 22px rgba(0, 20, 80, 0.28));
   transform: translate3d(0, 0, 0) scale(1);
   transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .formula-card:hover .icon-3d,
 .how-card:hover .icon-3d {

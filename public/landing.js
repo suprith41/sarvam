@@ -189,15 +189,15 @@ async function runDash(svg, routes, reduceMotion, busy) {
     return;
   }
 
-  const duration = 2200 + Math.random() * 2800;
+  const duration = 2800 + Math.random() * 2600;
   const animation = path.animate(
     [
       { strokeDashoffset: dash, opacity: 0 },
-      { strokeDashoffset: dash, opacity: 1, offset: 0.04 },
-      { strokeDashoffset: dash - length, opacity: 1, offset: 0.94 },
+      { strokeDashoffset: dash - length * 0.08, opacity: 1, offset: 0.14 },
+      { strokeDashoffset: dash - length * 0.92, opacity: 1, offset: 0.86 },
       { strokeDashoffset: dash - length, opacity: 0 },
     ],
-    { duration, easing: "linear" },
+    { duration, easing: "cubic-bezier(0.37, 0, 0.18, 1)" },
   );
   await animation.finished.catch(() => {});
   path.remove();
