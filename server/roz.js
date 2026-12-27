@@ -8,7 +8,7 @@ const MAX_ROZ_TURNS = 14;
 export const CALL_OPENER = "[The call has just connected. Start the call.]";
 export const SILENCE = "[Nothing was heard. They may not have spoken, or the line was unclear.]";
 
-function checklist(parent) {
+export function checklist(parent) {
   const steps = [`Greet ${parent.addressAs} warmly and ask how they are feeling today.`];
   if (parent.routine?.walk !== false) steps.push("Ask whether they went for a walk today, and roughly for how long.");
   for (const med of parent.routine?.medicines ?? []) {

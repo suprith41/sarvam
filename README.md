@@ -1,6 +1,6 @@
 # Roz · daily call to family
 
-Roz calls older parents every day in their own language. It asks about their walk, their medicines and how they are feeling, then sends the family a short voice summary. The parent needs no app: they tap a link and talk.
+Roz calls older parents every day in their own language. It asks about their walk, their medicines and how they are feeling, then sends the family a short voice summary. The parent needs no app: Roz can ring their phone, or they can tap a browser link and talk.
 
 Built for the **Sarvam Year-End Hackathon 2026**, track **Resolution 06: Call Family More**.
 
@@ -10,7 +10,7 @@ Built for the **Sarvam Year-End Hackathon 2026**, track **Resolution 06: Call Fa
 
 1. **Photo of the prescription.** Sarvam Document AI reads the medicines, doses and timings, including doctors' shorthand such as `1-0-1` or `BD`.
 2. **Confirm the routine.** The family checks the list and picks what Roz should ask about: a walk, each medicine, BP, sugar. Doctor visits and sugar tests on the prescription become reminders, and the family dashboard pops up when a date is close.
-3. **Daily call in their language.** The parent opens the call link and answers. Roz speaks with Bulbul, listens with Saaras and talks with Sarvam 105B, one short question at a time.
+3. **Daily call in their language.** Roz rings their phone through Sarvam Voice Agents, or the parent opens the browser call link. The browser call still speaks with Bulbul, listens with Saaras and talks with Sarvam 105B, one short question at a time.
 4. **Family gets a voice summary.** Sarvam 105B writes the report, Sarvam Prism decides whether the family should call back today, Mayura translates the parent's answers, and Bulbul reads the summary aloud.
 
 Roz never gives medical advice or changes a dose. If the parent mentions chest pain, a fall or trouble breathing, Roz tells them to call 108 if it is serious, ends the call, and flags it on the family dashboard.
@@ -25,6 +25,7 @@ Roz never gives medical advice or changes a dose. If the parent mentions chest p
 | Sarvam Prism (Decisions API) | `server/roz.js` → `assess` | Calibrated yes/no on "call them back today", wellbeing score, medicine adherence |
 | Document AI (Extract) | `server/roz.js` → `readPrescription` | Turns a prescription photo into the routine, including follow-up dates |
 | Mayura (translate) | `server/roz.js` → `translateParentTurns` | Shows the parent's words in the family's language |
+| Voice Agents | `server/voice.js` → `placeOutboundCall` | Rings the parent's phone, including a keypad phone |
 
 ## Languages
 
@@ -43,7 +44,9 @@ npm run smoke             # checks every Sarvam product with your key
 npm start                 # http://localhost:3000
 ```
 
-Open `http://localhost:3000`, add a parent, and press **Call now**. The browser asks for the microphone. On `localhost` that works over plain HTTP; on any other address it needs HTTPS.
+Open `http://localhost:3000`, add a parent, and press **Open browser call**. The browser asks for the microphone. On `localhost` that works over plain HTTP; on any other address it needs HTTPS.
+
+To ring a real phone, finish Voice Agents setup in [`docs/voice-agent.md`](docs/voice-agent.md), add the parent's number, and press **Call their phone**. On localhost Roz polls for the transcript. On a public host, set `ROZ_PUBLIC_URL` so Sarvam can post the result.
 
 To test Document AI from the command line: `npm run smoke -- path/to/prescription.jpg`.
 
@@ -53,13 +56,13 @@ Roz is a single Node.js server with no build step. On Render, Railway or any Nod
 
 - Build command: `npm install`
 - Start command: `npm start`
-- Environment: `SARVAM_API_KEY`, and optionally `ROZ_ACCESS_CODE` to lock the family dashboard
+- Environment: `SARVAM_API_KEY`, the Voice Agents phone settings, and optionally `ROZ_ACCESS_CODE` to lock the family dashboard
 
 On Vercel:
 
 - Root Directory: the repository root, not `public`
 - Framework Preset: Express
-- Environment: `SARVAM_API_KEY`, and optionally `ROZ_ACCESS_CODE`
+- Environment: `SARVAM_API_KEY`, the Voice Agents phone settings, and optionally `ROZ_ACCESS_CODE`
 - Redeploy after saving those settings
 
 The demo video is at `/video` on the Node server, and at `/video.html` on a static host. `vercel.json` rewrites `/video` to that page.
@@ -69,13 +72,16 @@ Data is stored in `data/db.json`. On Vercel the app uses `/tmp/roz-data`. On oth
 ## Project layout
 
 ```
-server/index.js      Express routes: parents, prescription upload, call turns
+server/index.js      Express routes: parents, prescription upload, browser and phone calls
 server/roz.js        Call script, after-call report, Prism decisions, prescription schema
+server/phone.js      Places the daily phone call, then writes the family summary
+server/voice.js      Sarvam Voice Agents outbound calls and transcripts
 server/reminders.js  Follow-up dates from the prescription, such as a doctor visit or sugar test
 server/sarvam.js     Thin wrapper around the official sarvamai SDK
 server/store.js      JSON file storage
-public/              Family dashboard, setup page and the parent's call screen
+public/              Family dashboard, setup page and the parent's browser call screen
 scripts/smoke.js     One check per Sarvam product
+docs/voice-agent.md  Prompt and IDs for the phone-call agent
 ```
 
 ## Privacy
@@ -84,8 +90,6 @@ Call links contain a random ID, so only people with the link can open a call. Se
 
 ## Roadmap
 
-- Real phone calls through Sarvam Voice Agents, so a keypad phone works too
-- Ring automatically at the daily call time
 - Weekly trend of walks, medicines and readings
 
 ## License

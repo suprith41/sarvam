@@ -8,6 +8,8 @@ import { LANGUAGES, isLanguage } from "./languages.js";
 import * as store from "./store.js";
 import { finishCall, nextRozTurn, readPrescription } from "./roz.js";
 import { normalizeReminders } from "./reminders.js";
+import { ingestVoiceEvent, onStartContext, pollPhoneCalls, startPhoneCall, startPhoneWorkers } from "./phone.js";
+import { normalizePhone, voiceConfig, voiceConfigured } from "./voice.js";
 
 const app = express();
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
@@ -26,7 +28,15 @@ function familyOnly(req, res, next) {
 }
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, sarvamConfigured: Boolean(client), locked: Boolean(ACCESS_CODE), models: MODELS });
+  const voice = voiceConfig();
+  res.json({
+    ok: true,
+    sarvamConfigured: Boolean(client),
+    phoneConfigured: voiceConfigured(),
+    agentPhone: voice.agentPhone || null,
+    locked: Boolean(ACCESS_CODE),
+    models: MODELS,
+  });
 });
 
 app.get("/api/languages", (req, res) => res.json(LANGUAGES));
@@ -40,6 +50,7 @@ function cleanParent(body) {
     familyName: text(body.familyName),
     language: body.language,
     familyLanguage: body.familyLanguage || "en-IN",
+    phone: normalizePhone(body.phone),
     callTime: /^\d{2}:\d{2}$/.test(body.callTime) ? body.callTime : "19:00",
     routine: {
       walk: body.routine?.walk !== false,
@@ -54,6 +65,7 @@ function cleanParent(body) {
     },
   };
   if (!parent.name) errors.push("Name is required.");
+  if (body.phone && !parent.phone) errors.push("Enter a valid Indian mobile number.");
   if (!isLanguage(parent.language)) errors.push("Pick the language Roz should speak.");
   if (!isLanguage(parent.familyLanguage)) errors.push("Pick a language for the family summary.");
   return { parent, errors };
@@ -71,7 +83,11 @@ app.get("/api/parents", familyOnly, (req, res) => {
 app.get("/api/parents/:id", familyOnly, (req, res) => {
   const parent = store.getParent(req.params.id);
   if (!parent) return res.status(404).json({ error: "Not found." });
-  res.json({ ...parent, calls: store.callsForParent(parent.id).filter((c) => c.status === "done") });
+  res.json({
+    ...parent,
+    calls: store.callsForParent(parent.id).filter((c) => ["done", "missed", "failed"].includes(c.status)),
+    liveCall: store.callsForParent(parent.id).find((c) => ["ringing", "live", "summarising"].includes(c.status)) || null,
+  });
 });
 
 app.post("/api/parents", familyOnly, wrap(async (req, res) => {
@@ -88,6 +104,7 @@ app.put("/api/parents/:id", familyOnly, wrap(async (req, res) => {
 }));
 
 app.delete("/api/parents/:id", familyOnly, wrap(async (req, res) => {
+  if (!store.getParent(req.params.id)) return res.status(404).json({ error: "Not found." });
   await store.deleteParent(req.params.id);
   res.status(204).end();
 }));
@@ -142,6 +159,41 @@ app.post("/api/calls/:callId/turn", upload.single("audio"), wrap(async (req, res
   call.turns.push({ role: "roz", text: turn.text, at: new Date().toISOString() });
   await store.updateCall(call);
   res.json({ heard, text: turn.text, audio: turn.audio, done: turn.done });
+}));
+
+app.post("/api/parents/:id/phone-call", familyOnly, wrap(async (req, res) => {
+  const parent = store.getParent(req.params.id);
+  if (!parent) return res.status(404).json({ error: "Not found." });
+  const call = await startPhoneCall(parent, { req });
+  res.status(201).json({ callId: call.id, status: call.status, phone: call.phone });
+}));
+
+app.get("/api/calls/:callId", familyOnly, wrap(async (req, res) => {
+  await pollPhoneCalls();
+  const call = store.getCall(req.params.callId);
+  if (!call) return res.status(404).json({ error: "Call not found." });
+  res.json({
+    id: call.id,
+    status: call.status,
+    channel: call.channel || "browser",
+    summary: call.summary || null,
+    endedAt: call.endedAt || null,
+  });
+}));
+
+// Sarvam Voice Agents posts here after a phone call. Keep it open: Sarvam cannot send the family code.
+app.post("/api/voice/webhook", wrap(async (req, res) => {
+  const result = await ingestVoiceEvent(req.body || {});
+  res.json(result);
+}));
+
+app.post("/api/voice/on-start", wrap(async (req, res) => {
+  res.json(onStartContext(req.body || {}));
+}));
+
+app.post("/api/voice/on-end", wrap(async (req, res) => {
+  const result = await ingestVoiceEvent(req.body || {});
+  res.json(result);
 }));
 
 app.post("/api/calls/:callId/end", wrap(async (req, res) => {
@@ -199,5 +251,7 @@ if (!process.env.VERCEL && isDirectRun) {
   app.listen(port, () => {
     console.log(`Roz is running on http://localhost:${port}`);
     if (!client) console.warn("SARVAM_API_KEY is not set: calls and prescription reading will fail until you add it to .env");
+    if (!voiceConfigured()) console.warn("Voice Agents phone calls are not configured yet. Browser calls still work.");
+    startPhoneWorkers();
   });
 }

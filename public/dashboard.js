@@ -3,11 +3,13 @@ import { api, dayOf, esc, isToday, languageName, timeOf, toast } from "/common.j
 const $ = (id) => document.getElementById(id);
 let parents = [];
 let current = null;
+let health = null;
+let pollTimer = null;
 
 const WELLBEING_TEXT = { "very unwell": "Very unwell", unwell: "Unwell", okay: "Okay", well: "Well", "very well": "Very well" };
 
 async function load() {
-  const health = await api("/api/health");
+  health = await api("/api/health");
   if (!health.sarvamConfigured) {
     $("notice").innerHTML = "<h3>Sarvam API key missing</h3>Add <code>SARVAM_API_KEY</code> to <code>.env</code> and restart the server. Calls and prescription reading need it.";
     $("notice").classList.remove("hidden");
@@ -49,13 +51,16 @@ async function render() {
 
   $("todayWith").textContent = `Today with ${p.addressAs}`;
   $("pName").textContent = p.addressAs;
+  $("deleteName").textContent = p.addressAs;
   $("pMeta").innerHTML = `
     <div>Language: <b>${esc(lang)}</b></div>
+    <div>Phone: <b>${p.phone ? esc(p.phone) : "not added"}</b></div>
     <div>Daily call: <b>${esc(p.callTime)}</b></div>
     <div>Last call: <b>${last ? `${dayOf(last.endedAt)}, ${timeOf(last.endedAt)}` : "not yet"}</b></div>
     <div class="small muted">${p.routine.medicines.length} medicine${p.routine.medicines.length === 1 ? "" : "s"} in the routine</div>`;
   $("editLink").href = `/setup?edit=${p.id}`;
   $("callNow").href = callUrl();
+  renderCallActions();
 
   const message = `Roz will call you every day. Tap this link to talk: ${callUrl()}`;
   $("waLink").href = `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -159,7 +164,10 @@ function renderToday(call) {
   const r = call?.report;
   const routine = current.routine;
   if (!r) {
-    $("today").innerHTML = `<p class="muted">No call yet today. Roz checks in at ${esc(current.callTime)}.</p>`;
+    const missed = call && (call.status === "missed" || call.status === "failed");
+    $("today").innerHTML = missed
+      ? `<p class="muted">${esc(call.summary || `${current.addressAs} did not answer.`)}</p>`
+      : `<p class="muted">No call yet today. Roz rings at ${esc(current.callTime)} if a phone number is saved.</p>`;
     return;
   }
   const items = [];
@@ -208,15 +216,99 @@ function transcript(call) {
 
 function renderHistory(calls) {
   if (!calls.length) {
-    $("history").innerHTML = `<p class="muted">No calls yet. Press <b>Call now</b> to try the first one.</p>`;
+    $("history").innerHTML = `<p class="muted">No calls yet. Ring their phone, or open the browser call to try the first one.</p>`;
     return;
   }
   $("history").innerHTML = calls.map((c) => `
     <details class="history">
-      <summary><b>${dayOf(c.endedAt)}, ${timeOf(c.endedAt)}</b> · ${c.assessment?.alert ? "⚠️ needs attention · " : ""}${esc(c.summary?.slice(0, 90) ?? "")}${(c.summary?.length ?? 0) > 90 ? "…" : ""}</summary>
+      <summary><b>${dayOf(c.endedAt)}, ${timeOf(c.endedAt)}</b> · ${c.channel === "phone" ? "phone · " : "browser · "}${c.status === "missed" || c.status === "failed" ? "missed · " : ""}${c.assessment?.alert ? "⚠️ needs attention · " : ""}${esc(c.summary?.slice(0, 90) ?? "")}${(c.summary?.length ?? 0) > 90 ? "…" : ""}</summary>
       <div class="transcript">${transcript(c)}</div>
     </details>`).join("");
 }
+
+function renderCallActions() {
+  const phoneReady = Boolean(health?.phoneConfigured && current?.phone);
+  $("phoneCall").disabled = !phoneReady;
+  $("phoneCall").classList.toggle("hidden", false);
+  if (!current?.phone) {
+    $("callHint").textContent = "Add their phone number to ring them. The browser call still works from the link below.";
+  } else if (!health?.phoneConfigured) {
+    $("callHint").textContent = "Phone ringing needs the Voice Agents settings on the server. The browser call still works.";
+  } else {
+    const from = health.agentPhone ? ` from ${health.agentPhone}` : "";
+    $("callHint").textContent = `Roz will ring ${current.addressAs}${from}. They can also use the browser call link.`;
+  }
+  if (current?.liveCall && ["ringing", "live", "summarising"].includes(current.liveCall.status)) {
+    watchCall(current.liveCall.id, current.liveCall.status);
+  }
+}
+
+async function watchCall(callId, status) {
+  $("callStatus").textContent = status === "ringing"
+    ? `Ringing ${current.addressAs}…`
+    : status === "summarising"
+      ? "Writing the family summary…"
+      : "Call in progress…";
+  $("phoneCall").disabled = true;
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const call = await api(`/api/calls/${callId}`);
+      if (["done", "missed", "failed"].includes(call.status)) {
+        clearInterval(pollTimer);
+        $("callStatus").textContent = call.summary || (call.status === "done" ? "Call finished." : "They did not answer.");
+        await select(current.id);
+        return;
+      }
+      $("callStatus").textContent = call.status === "ringing"
+        ? `Ringing ${current.addressAs}…`
+        : call.status === "summarising"
+          ? "Writing the family summary…"
+          : "Call in progress…";
+    } catch (err) {
+      $("callStatus").textContent = err.message;
+    }
+  }, 4000);
+}
+
+$("phoneCall").addEventListener("click", async () => {
+  $("phoneCall").disabled = true;
+  $("callStatus").textContent = `Calling ${current.addressAs}…`;
+  try {
+    const started = await api(`/api/parents/${current.id}/phone-call`, { method: "POST" });
+    watchCall(started.callId, started.status);
+  } catch (err) {
+    $("callStatus").textContent = err.message;
+    $("phoneCall").disabled = false;
+  }
+});
+
+$("deleteParent").addEventListener("click", async () => {
+  if (!current) return;
+  if (!confirm(`Delete ${current.addressAs} and all of their calls?`)) return;
+  $("deleteParent").disabled = true;
+  try {
+    await api(`/api/parents/${current.id}`, { method: "DELETE" });
+    toast(`${current.addressAs} was deleted`);
+    current = null;
+    parents = await api("/api/parents");
+    $("dash").classList.add("hidden");
+    if (!parents.length) {
+      $("tabs").innerHTML = "";
+      $("empty").classList.remove("hidden");
+      history.replaceState(null, "", "/family");
+      return;
+    }
+    $("empty").classList.add("hidden");
+    renderTabs();
+    await select(parents[0].id);
+  } catch (err) {
+    $("notice").textContent = err.message;
+    $("notice").classList.remove("hidden");
+  } finally {
+    $("deleteParent").disabled = false;
+  }
+});
 
 $("copyLink").addEventListener("click", async () => {
   await navigator.clipboard.writeText(callUrl());

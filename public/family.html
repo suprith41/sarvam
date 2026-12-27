@@ -70,8 +70,10 @@
 
       <div class="grid">
         <div class="card stack">
-          <a id="callNow" class="btn glow" target="_blank" rel="noopener">Call now</a>
-          <p class="small muted">Opens the call on this device. To ring them, send them the link below. They tap it and talk, no app needed.</p>
+          <button id="phoneCall" class="btn glow" type="button">Call their phone</button>
+          <a id="callNow" class="btn ghost" target="_blank" rel="noopener">Open browser call</a>
+          <p id="callHint" class="small muted">Roz can ring their phone. If they prefer, they can still tap the browser link and talk.</p>
+          <p id="callStatus" class="small"></p>
           <div class="row">
             <button id="copyLink" class="btn ghost small">Copy call link</button>
             <a id="waLink" class="btn ghost small" target="_blank" rel="noopener">Send on WhatsApp</a>
@@ -91,6 +93,12 @@
       <div class="card">
         <h2>Past calls</h2>
         <div id="history"></div>
+      </div>
+
+      <div class="card stack">
+        <h2>Delete parent</h2>
+        <p class="small muted">This removes <span id="deleteName">this parent</span> and all of their calls from Roz.</p>
+        <button id="deleteParent" class="btn ghost" type="button" style="color:var(--warn);border-color:var(--warn);align-self:flex-start">Delete parent</button>
       </div>
     </main>
   </div>

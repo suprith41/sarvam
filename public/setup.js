@@ -81,6 +81,7 @@ async function init() {
   $("addressAs").value = p.addressAs;
   $("language").value = p.language;
   $("familyLanguage").value = p.familyLanguage;
+  $("phone").value = p.phone || "";
   $("callTime").value = p.callTime;
   $("familyName").value = p.familyName;
   $("walk").checked = p.routine.walk;
@@ -138,6 +139,7 @@ $("form").addEventListener("submit", async (e) => {
     addressAs: $("addressAs").value,
     language: $("language").value,
     familyLanguage: $("familyLanguage").value,
+    phone: $("phone").value,
     callTime: $("callTime").value,
     familyName: $("familyName").value,
     routine: {

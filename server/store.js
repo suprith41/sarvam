@@ -31,6 +31,12 @@ export function getParent(id) {
   return db.parents.find((p) => p.id === id) ?? null;
 }
 
+export function findParentByPhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return null;
+  return db.parents.find((p) => String(p.phone || "").replace(/\D/g, "").endsWith(digits.slice(-10))) ?? null;
+}
+
 export async function createParent(data) {
   const parent = { id: newId(), createdAt: new Date().toISOString(), ...data };
   db.parents.push(parent);
@@ -56,12 +62,28 @@ export function getCall(id) {
   return db.calls.find((c) => c.id === id) ?? null;
 }
 
+export function getCallByAttempt(attemptId) {
+  return db.calls.find((c) => c.attemptId === attemptId) ?? null;
+}
+
+export function listCalls() {
+  return db.calls;
+}
+
 export function callsForParent(parentId) {
   return db.calls.filter((c) => c.parentId === parentId).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
-export async function createCall(parentId) {
-  const call = { id: newId(), parentId, startedAt: new Date().toISOString(), status: "live", turns: [] };
+export async function createCall(parentId, extra = {}) {
+  const call = {
+    id: newId(),
+    parentId,
+    startedAt: new Date().toISOString(),
+    status: extra.status || "live",
+    channel: extra.channel || "browser",
+    turns: [],
+    ...extra,
+  };
   db.calls.push(call);
   await save();
   return call;
