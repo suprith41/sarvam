@@ -226,7 +226,7 @@ app.get("/video", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "video.html")
 app.use(express.static(PUBLIC_DIR));
 
 function errorDetail(err) {
-  const detail = err.body?.error?.message || err.body?.message || err.message || "";
+  const detail = err.body?.error?.data?.details || err.body?.detail || err.body?.error?.message || err.body?.message || err.message || "";
   const cause = err.cause?.cause?.code || err.cause?.code || err.cause?.message || err.cause?.cause?.message;
   if (/fetch failed/i.test(detail)) {
     return cause

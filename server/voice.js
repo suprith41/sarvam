@@ -64,6 +64,12 @@ function requireVoice() {
   return voiceConfig();
 }
 
+function voiceErrorDetail(data, status) {
+  const detail = data?.error?.data?.details || data?.detail || data?.error?.message || data?.message;
+  if (!detail) return `Voice Agents request failed (${status})`;
+  return typeof detail === "string" ? detail : JSON.stringify(detail);
+}
+
 async function voiceFetch(url, { method = "GET", body } = {}) {
   const { apiKey } = requireVoice();
   const res = await fetch(url, {
@@ -76,13 +82,16 @@ async function voiceFetch(url, { method = "GET", body } = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const detail = data.detail || data.error?.message || data.message || `Voice Agents request failed (${res.status})`;
-    const err = new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    const err = new Error(voiceErrorDetail(data, res.status));
     err.status = res.status;
     err.body = data;
     throw err;
   }
   return data;
+}
+
+function unknownAgentVariables(err) {
+  return /not found in agent variables/i.test(err?.message || "");
 }
 
 export async function placeOutboundCall({ phone, variables, languageName, webhookUrl, metadata }) {
@@ -103,10 +112,30 @@ export async function placeOutboundCall({ phone, variables, languageName, webhoo
     user_config: { user_phone_number: phone },
   };
   if (webhookUrl) payload.webhook_config = { url: webhookUrl, metadata: metadata || null };
-  return voiceFetch(
-    `https://apps.sarvam.ai/api/outbounds/v1/orgs/${c.orgId}/workspaces/${c.workspaceId}/outbounds`,
-    { method: "POST", body: payload },
-  );
+  const url = `https://apps.sarvam.ai/api/outbounds/v1/orgs/${c.orgId}/workspaces/${c.workspaceId}/outbounds`;
+  try {
+    return await voiceFetch(url, { method: "POST", body: payload });
+  } catch (err) {
+    if (!unknownAgentVariables(err)) throw err;
+    // The dashboard agent may still use its own names, such as user_name.
+    const fallbacks = [
+      { user_name: variables?.address_as || variables?.user_name || "there" },
+      null,
+    ];
+    let last = err;
+    for (const agentVariables of fallbacks) {
+      const retry = structuredClone(payload);
+      if (agentVariables) retry.app_config.agent_variables = agentVariables;
+      else delete retry.app_config.agent_variables;
+      try {
+        return await voiceFetch(url, { method: "POST", body: retry });
+      } catch (retryErr) {
+        last = retryErr;
+        if (!unknownAgentVariables(retryErr)) throw retryErr;
+      }
+    }
+    throw last;
+  }
 }
 
 function analyticsBase() {
