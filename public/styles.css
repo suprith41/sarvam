@@ -920,8 +920,20 @@ section[id] { scroll-margin-top: 120px; }
   cursor: pointer;
   font: 400 20px/1.4 var(--display);
   list-style: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 .faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: var(--blue);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.faq details[open] summary::after { content: "–"; }
 .faq details p { color: var(--text); margin: 12px 0 0; }
 
 .site-footer {
