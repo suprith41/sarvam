@@ -95,6 +95,23 @@ async function init() {
   $("remove").classList.remove("hidden");
 }
 
+// Attach the demo prescription straight into the file picker, so nobody has to download and re-upload it.
+$("demoSheet").addEventListener("click", async (e) => {
+  e.preventDefault();
+  $("readStatus").textContent = "Attaching the demo sheet…";
+  try {
+    const res = await fetch("/demo-prescription.png");
+    if (!res.ok) throw new Error("Could not load the demo sheet.");
+    const blob = await res.blob();
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([blob], "demo-prescription.png", { type: "image/png" }));
+    $("file").files = transfer.files;
+    $("readStatus").textContent = "Demo sheet attached. Press Read prescription.";
+  } catch (err) {
+    $("readStatus").textContent = err.message;
+  }
+});
+
 $("addMed").addEventListener("click", () => medRow());
 $("addReminder").addEventListener("click", () => reminderRow());
 
