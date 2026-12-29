@@ -223,6 +223,7 @@ app.get("/call/:parentId", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "cal
 app.get("/setup", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "setup.html")));
 app.get("/family", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "family.html")));
 app.get("/video", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "video.html")));
+app.get("/videos1", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "videos1.html")));
 app.use(express.static(PUBLIC_DIR));
 
 function errorDetail(err) {
